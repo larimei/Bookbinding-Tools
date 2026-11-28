@@ -20,3 +20,5 @@
 - [ ] Deploy static build only after checks pass.
 
 Open decisions: supported binding methods, formula provenance, PDF size limits, advanced layout scope, hosting and project license.
+
+- Split the current PDF by the midpoint of each visible page, in left-then-right order. Verify all quarter turns in the geometry tests and render the reopened export with cropped, rotated and blank synthetic sheets.

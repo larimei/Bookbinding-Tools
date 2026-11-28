@@ -9,3 +9,7 @@ Encrypted and unreadable inputs, invalid page boxes or rotations, non-unit UserU
 A signature is a maximum-sized group of logical pages, with the final group padded to a multiple of four. Start blanks count toward the signature limit. Each exported PDF page is one sheet face. The export pairs the front and back of each landscape sheet in order and does not add printer-specific rotation or bleed. Use the selected paper size, 100% scaling and duplex short-edge flipping as the initial setup. Check one synthetic numbered sheet on the intended printer before a run, then fold it and confirm the order and orientation. Printer duplex controls are driver-dependent, as described in [Adobe Reader's printing instructions](https://helpx.adobe.com/reader/desktop/print-pdfs.html).
 
 The automated checks reopen synthetic edited and imposed PDFs and verify page boxes, dimensions, ordering and visible text placement. Physical duplex and folding require a printer.
+
+## Split sheets
+
+The split export uses the edited page order and the combined source and editor rotations. For each page, it exports the left half followed by the right half, split at the center of the visible CropBox and MediaBox intersection. Blank pages also yield two halves. The output retains vector graphics at their original size. It clips the artwork to each half and is unsuitable for redaction. Pages with transparency groups are rejected with the original page number.

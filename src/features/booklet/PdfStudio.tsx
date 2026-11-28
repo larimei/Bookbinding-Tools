@@ -197,13 +197,21 @@ function Workspace({ file }: { file: File }) {
     setSelected(index);
   }
 
-  function save(print?: PrintPlan) {
+  function save(exportType: "edit" | "split" | PrintPlan) {
+    const suffix =
+      exportType === "edit"
+        ? "bearbeitet"
+        : exportType === "split"
+          ? "halbiert"
+          : "signaturen";
+    const request: StudioRequest =
+      exportType === "split"
+        ? { pages, split: true }
+        : { pages, print: exportType === "edit" ? undefined : exportType };
     setError("");
     setBusy(true);
-    filename.current =
-      file.name.replace(/\.pdf$/i, "") +
-      (print ? "-signaturen.pdf" : "-bearbeitet.pdf");
-    job.current?.postMessage({ pages, print } satisfies StudioRequest);
+    filename.current = `${file.name.replace(/\.pdf$/i, "")}-${suffix}.pdf`;
+    job.current?.postMessage(request);
   }
 
   let plan: PrintPlan | undefined;
@@ -299,9 +307,25 @@ function Workspace({ file }: { file: File }) {
               type="button"
               className="primary-button"
               disabled={busy}
-              onClick={() => save()}
+              onClick={() => save("edit")}
             >
               Bearbeitete PDF speichern
+            </button>
+          </section>
+          <section className="pdf-panel" aria-labelledby="split-sheets">
+            <h2 id="split-sheets">Druckbogen halbieren</h2>
+            <p>
+              Jede Seite wird senkrecht in der Mitte geteilt. Die PDF enthält
+              zuerst die linke, dann die rechte Hälfte jeder Seite. Die aktuelle
+              Reihenfolge und Drehung werden übernommen.
+            </p>
+            <button
+              type="button"
+              className="primary-button"
+              disabled={busy}
+              onClick={() => save("split")}
+            >
+              Halbierte PDF speichern
             </button>
           </section>
           <section className="pdf-panel" aria-labelledby="print-plan">
@@ -442,7 +466,7 @@ function Workspace({ file }: { file: File }) {
               type="button"
               className="primary-button"
               disabled={busy || !plan}
-              onClick={() => save(plan)}
+              onClick={() => plan && save(plan)}
             >
               Signaturen als PDF speichern
             </button>
