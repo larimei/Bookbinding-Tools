@@ -1,5 +1,9 @@
 # Implementation plan
 
+- [ ] Implement square-backed case layout using measured board width, explicit allowances and verified flat-layout arithmetic; keep final fit subject to physical trial.
+- [ ] Validate millimetre inputs, share geometry between SVG, cutting list and text export, and test independent examples and invalid inputs.
+- [ ] Run unit, browser, type, lint and build checks; inspect responsive screenshots and review the change.
+
 - [ ] Deliver the application shell, responsive navigation, homepage and clearly-labelled UI foundations for `/booklet` and `/cover-calculator`.
 - [ ] Keep the cover calculator in planning-preview state: no unverified geometry formula, export, or simulated calculation result will be shipped in this change.
 - [ ] Check the new shell with TypeScript, lint/build and Playwright screenshots at 1440, 768 and 375 px, then review and commit the diff.

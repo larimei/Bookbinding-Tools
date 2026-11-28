@@ -1,16 +1,27 @@
 import { expect, test } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 
-test("renders the cover planning screen without claiming a calculation", async ({
-  page,
-}) => {
+test("calculates a case and rejects an invalid hinge", async ({ page }) => {
   await page.goto("/cover-calculator");
 
   await expect(
     page.getByRole("heading", { name: "Maße für deine Buchdecke" }),
   ).toBeVisible();
-  await expect(page.getByText("Planungsansicht.")).toBeVisible();
+  await expect(page.getByText("362 × 246 mm")).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Zuschnittliste kopieren" }),
+    page.getByRole("img", { name: /Bezug 362 mal 246/ }),
+  ).toBeVisible();
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Liste herunterladen" }).click();
+  const download = await downloadPromise;
+  const path = await download.path();
+  expect(await readFile(path, "utf8")).toContain(
+    "Bezugsmaterial: 362 × 246 mm",
+  );
+  await page.getByLabel("Gelenk links").fill("1");
+  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Liste herunterladen" }),
   ).toBeDisabled();
 });
 
