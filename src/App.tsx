@@ -1,11 +1,9 @@
-import { useState, type ReactNode } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Link, NavLink, Route, Routes } from "react-router-dom";
 import {
   ArrowRight,
   BookOpen,
   Calculator,
-  ChevronRight,
-  FileUp,
   Info,
   Menu,
   Ruler,
@@ -13,6 +11,11 @@ import {
   X,
 } from "lucide-react";
 import "./App.css";
+const PdfStudio = lazy(() =>
+  import("./features/booklet/PdfStudio").then(({ PdfStudio }) => ({
+    default: PdfStudio,
+  })),
+);
 import { CoverCalculator } from "./features/cover/CoverCalculator";
 
 const navigation = [
@@ -76,7 +79,20 @@ function App() {
       <main id="main-content">
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/booklet" element={<Booklet />} />
+          <Route
+            path="/booklet"
+            element={
+              <Suspense
+                fallback={
+                  <p className="tool-page" role="status">
+                    PDF-Studio wird geladen …
+                  </p>
+                }
+              >
+                <PdfStudio />
+              </Suspense>
+            }
+          />
           <Route path="/cover-calculator" element={<CoverCalculator />} />
         </Routes>
       </main>
@@ -143,76 +159,6 @@ function Home() {
           <strong>Deine Dateien bleiben bei dir.</strong> Bookbinder Studio
           arbeitet lokal und speichert nichts automatisch.
         </p>
-      </section>
-    </div>
-  );
-}
-function ToolHeading({
-  kicker,
-  title,
-  children,
-}: {
-  kicker: string;
-  title: string;
-  children: ReactNode;
-}) {
-  return (
-    <div className="tool-heading">
-      <p className="eyebrow">{kicker}</p>
-      <h1>{title}</h1>
-      <p>{children}</p>
-    </div>
-  );
-}
-function Booklet() {
-  return (
-    <div className="tool-page">
-      <ToolHeading
-        kicker="Broschüre / Vorbereitung"
-        title="Seiten zu Signaturen ordnen"
-      >
-        Importiere ein PDF, um die Falzbögen für deine Broschüre zu planen.
-      </ToolHeading>
-      <section className="booklet-workspace">
-        <div className="empty-upload">
-          <div className="upload-icon">
-            <FileUp aria-hidden="true" />
-          </div>
-          <h2>Noch kein Dokument</h2>
-          <p>
-            Wähle ein PDF von deinem Gerät. Es wird ausschließlich lokal
-            verarbeitet.
-          </p>
-          <button
-            className="primary-button"
-            type="button"
-            disabled
-            title="PDF-Import wird in einem folgenden Arbeitsschritt ergänzt"
-          >
-            PDF auswählen <ChevronRight aria-hidden="true" />
-          </button>
-          <small>
-            Platzhalter: PDF-Import und Signaturplanung sind noch nicht
-            implementiert.
-          </small>
-        </div>
-        <aside className="workflow-panel" aria-label="Geplanter Ablauf">
-          <p className="panel-label">Danach möglich</p>
-          <ol>
-            <li>
-              <span>1</span> Seiten prüfen und drehen
-            </li>
-            <li>
-              <span>2</span> Leerseiten ergänzen
-            </li>
-            <li>
-              <span>3</span> Signaturen festlegen
-            </li>
-            <li>
-              <span>4</span> Druckbogen exportieren
-            </li>
-          </ol>
-        </aside>
       </section>
     </div>
   );

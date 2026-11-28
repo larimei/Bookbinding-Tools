@@ -1,5 +1,9 @@
 # Implementation plan
 
+- PDF Studio: import and edit one local PDF, render only visible previews, and export edited pages in a worker.
+- Plan folio faces from logical pages, fit mixed page sizes in landscape A4, A3 or custom sheets, and use the same placement plan for preview and export.
+- Verify with synthetic numbered pages, edge counts, unsupported inputs, and reopened exports. Physical duplex and folding remain a separate check.
+
 - [ ] Implement square-backed case layout using measured board width, explicit allowances and verified flat-layout arithmetic; keep final fit subject to physical trial.
 - [ ] Validate millimetre inputs, share geometry between SVG, cutting list and text export, and test independent examples and invalid inputs.
 - [ ] Run unit, browser, type, lint and build checks; inspect responsive screenshots and review the change.

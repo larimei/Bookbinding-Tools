@@ -45,7 +45,8 @@ input:focus-visible {
 .skip-link {
   position: fixed;
   z-index: 10;
-  top: -50px;
+  top: 0;
+  clip-path: inset(50%);
   left: 20px;
   padding: 9px 12px;
   color: #fff;
@@ -54,5 +55,5 @@ input:focus-visible {
   text-decoration: none;
 }
 .skip-link:focus {
-  top: 0;
+  clip-path: none;
 }
