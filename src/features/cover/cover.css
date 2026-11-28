@@ -50,8 +50,14 @@
   text-decoration: underline;
 }
 .cover-error {
-  color: #97243e;
+  color: var(--danger);
 }
+
+.cover-results { gap: .5rem; }
+.cover-results div { padding: .75rem; border-color: var(--border); border-radius: var(--radius-sm); background: var(--secondary); }
+.cover-results dd { color: var(--foreground); }
+.cover-board-diagram { margin-top: 1.25rem; }
+.cover-note { line-height: 1.5; }
 @media (max-width: 800px) {
   .cover-page .input-panel,
   .cover-page .drawing-panel {

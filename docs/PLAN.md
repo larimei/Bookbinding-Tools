@@ -21,6 +21,22 @@
 
 Open decisions: supported binding methods, formula provenance, PDF size limits, advanced layout scope, hosting and project license.
 
+## UI refinement — 2026-11-28
+
+- Design review follow-up: persist a standalone atelier design system, a local
+  HTML specimen and matching JSON/CSS tokens. Assume light mode and existing
+  local font resources. Verify token parity, contrast and responsive rendering
+  before review. Application implementation is outside this milestone.
+
+- Scope: visual and interaction presentation only for the shell, home, PDF
+  studio and cover calculator. Preserve routes, domain logic, exports and data
+  shapes.
+- Assumption: existing Geist and system serif assets remain sufficient; no
+  external fonts or packages are needed.
+- Milestones: document the atelier design system; centralize semantic tokens;
+  align shared controls and tool panels; inspect desktop/tablet/mobile
+  screenshots; run lint, types, unit tests, browser tests and production build.
+
 - Split the current PDF by the midpoint of each visible page, in left-then-right order. Verify all quarter turns in the geometry tests and render the reopened export with cropped, rotated and blank synthetic sheets.
 - Simplify the cover calculator to six inputs and three shared planning measurements. Verify the straight-back model with manual examples, invalid inputs, an exported list, and responsive screenshots.
 - Localize both tools and the app shell via German and English JSON dictionaries. Keep language choice local, and verify live switching, localized errors, and the cover download.

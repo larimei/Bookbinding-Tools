@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bookbinder Studio — Design system preview</title>
+  <link rel="stylesheet" href="tokens.css">
+  <style>
+    @font-face {
+      font-family: "Geist Variable";
+      src: url("../../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2") format("woff2");
+      font-weight: 100 900;
+      font-display: swap;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--color-background);
+      color: var(--color-foreground);
+      font: var(--weight-regular) var(--text-body)/var(--leading-body) var(--font-body);
+    }
+    header, main {
+      width: min(var(--layout-max), 100% - 2 * var(--layout-gutter));
+      margin-inline: auto;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-2) var(--space-6);
+      padding-block: var(--space-3);
+      border-bottom: var(--border-width) solid var(--color-border);
+    }
+    main { padding-block: var(--space-10) var(--space-16); }
+    main > section { margin-top: var(--space-10); }
+    h1, h2, p, figure, dl { margin: 0; }
+    h1 {
+      font: var(--weight-regular) var(--text-title)/var(--leading-title) var(--font-editorial);
+      letter-spacing: var(--tracking-title);
+    }
+    h2 { font: var(--weight-regular) var(--text-section)/var(--leading-heading) var(--font-editorial); }
+    h3 { margin: 0; font: var(--weight-semibold) var(--text-body)/var(--leading-compact) var(--font-body); }
+    .brand { font: var(--weight-regular) var(--text-measure)/var(--leading-heading) var(--font-editorial); }
+    nav, .actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+    nav a { display: inline-flex; align-items: center; min-height: var(--layout-control-min); padding-inline: var(--space-2); }
+    a { color: var(--color-primary); text-underline-offset: .2em; }
+    :focus-visible { outline: var(--border-focus-width) solid var(--color-ring); outline-offset: var(--border-focus-offset); }
+    .lead { max-width: var(--layout-measure); margin-block-start: var(--space-3); font-size: var(--text-lead); }
+    .caption, figcaption, small { color: var(--color-muted-foreground); font: var(--text-caption)/var(--leading-compact) var(--font-body); }
+    .workspace, .details { display: grid; gap: var(--space-6); margin-top: var(--space-4); }
+    .panel {
+      min-width: 0;
+      padding: var(--space-5);
+      background: var(--color-surface);
+      border: var(--border-width) solid var(--color-border);
+      border-radius: var(--radius-panel);
+    }
+    .panel > * + * { margin-top: var(--space-4); }
+    .field { display: grid; gap: var(--space-1); }
+    label, button { font-size: var(--text-label); font-weight: var(--weight-semibold); }
+    input, button {
+      min-height: var(--layout-control-min);
+      max-width: 100%;
+      border: var(--border-width) solid var(--color-input);
+      border-radius: var(--radius-control);
+      background: var(--color-surface);
+      color: inherit;
+      padding: var(--space-2) var(--space-3);
+      font-family: inherit;
+    }
+    input { width: 8rem; font-size: var(--text-body); font-variant-numeric: tabular-nums; }
+    input[aria-invalid="true"] { border-color: var(--color-destructive); }
+    button { cursor: pointer; transition: background-color var(--motion-fast) var(--motion-ease); }
+    button:hover:enabled { background: var(--color-muted); }
+    button:active:enabled { background: var(--color-secondary-hover); }
+    button.primary { border-color: transparent; background: var(--color-primary); color: var(--color-primary-foreground); }
+    button.primary:hover { background: var(--color-primary-hover); }
+    button.primary:active { background: var(--color-primary-pressed); }
+    button:disabled { background: var(--color-disabled); color: var(--color-disabled-foreground); cursor: not-allowed; }
+    .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: var(--space-2); }
+    .metrics div { background: var(--color-muted); padding: var(--space-3); border-radius: var(--radius-control); }
+    dt { font-size: var(--text-caption); }
+    dd { margin: var(--space-1) 0 0; font-size: var(--text-measure); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; }
+    svg { display: block; width: 100%; height: auto; }
+    figcaption { margin-block-start: var(--space-2); }
+    .board { fill: var(--color-board); stroke: var(--color-dimension); }
+    .spine { fill: var(--color-spine); stroke: var(--color-dimension); }
+    .diagram-label { fill: var(--color-foreground); font-size: 17px; }
+    .dimension { stroke: var(--color-dimension); fill: none; }
+    .guide { stroke: var(--color-block-guide); fill: none; stroke-dasharray: 4 3; }
+    .mat { padding: var(--space-4); background: var(--color-muted); }
+    .spread {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      background: var(--color-paper);
+      border: var(--border-width) solid var(--color-input);
+      font: var(--text-section)/var(--leading-heading) var(--font-editorial);
+    }
+    .spread span { display: grid; place-items: center; min-height: 6rem; }
+    .spread span + span { border-inline-start: var(--border-width) dashed var(--color-dimension); }
+    .notice { padding: var(--space-3); color: var(--color-warning); background: var(--color-warning-surface); }
+    .error { color: var(--color-destructive); }
+    .swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: var(--space-3); }
+    .swatch { display: block; height: var(--space-10); margin-bottom: var(--space-1); background: var(--sample); border: var(--border-width) solid var(--color-border); }
+    .example-title { font: var(--weight-regular) var(--text-title)/var(--leading-title) var(--font-editorial); letter-spacing: var(--tracking-title); }
+    .skip-link { position: absolute; inset-inline-start: var(--space-4); inset-block-start: var(--space-2); background: var(--color-surface); padding: var(--space-2); clip-path: inset(50%); }
+    .skip-link:focus { clip-path: none; }
+    @media (min-width: 48rem) {
+      header, main { width: min(var(--layout-max), 100% - 2 * var(--layout-gutter-wide)); }
+      .details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .panel { padding: var(--space-6); }
+    }
+    @media (min-width: 64rem) {
+      .workspace { grid-template-columns: var(--layout-sidebar) minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header>
+    <span class="brand">Bookbinder Studio</span>
+    <nav aria-label="Specimen sections">
+      <a href="#cover">Cover</a>
+      <a href="#pdf">PDF</a>
+      <a href="#foundations">Foundations</a>
+    </nav>
+  </header>
+  <main id="main" tabindex="-1">
+    <h1>Atelier design system</h1>
+    <p class="lead">Review the palette, typography and controls against the everyday work of planning a book cover and folding a signature.</p>
+
+    <section id="cover" aria-labelledby="cover-title">
+      <h2 id="cover-title">Cover calculator</h2>
+      <div class="workspace">
+        <div class="panel">
+          <h3>Book block</h3>
+          <div class="field">
+            <label for="width">Block width (mm)</label>
+            <input id="width" type="number" value="148" min="1" aria-describedby="width-hint">
+            <small id="width-hint">Measure from the spine edge to the fore edge.</small>
+          </div>
+          <div class="field">
+            <label for="height">Block height (mm)</label>
+            <input id="height" type="number" value="210" min="1">
+          </div>
+          <p class="caption">Inputs illustrate control styles. Specimen measurements are fixed.</p>
+        </div>
+        <div class="panel">
+          <h3>Board dimensions</h3>
+          <dl class="metrics">
+            <div><dt>Board width</dt><dd>146 mm</dd></div>
+            <div><dt>Board height</dt><dd>216 mm</dd></div>
+            <div><dt>Spine gap</dt><dd>6 mm</dd></div>
+          </dl>
+          <figure>
+            <svg viewBox="70 0 454 252" role="img" aria-labelledby="diagram-title">
+              <title id="diagram-title">Back and front boards separated from the spine by two equal gaps</title>
+              <path class="dimension" d="M91 38v14m0-7h164m0-7v14M479 69h12m-6 0v164m-6 0h12"/>
+              <rect class="board" x="91" y="69" width="164" height="164"/>
+              <rect class="spine" x="270" y="69" width="20" height="164"/>
+              <rect class="board" x="305" y="69" width="164" height="164"/>
+              <path class="guide" d="M251 73H95v156h156M309 73h156v156H309"/>
+              <g class="diagram-label" text-anchor="middle">
+                <text x="173" y="34">146 mm</text>
+                <text x="173" y="156">Back board</text>
+                <text x="280" y="57">Spine</text>
+                <text x="387" y="156">Front board</text>
+                <text x="506" y="151" transform="rotate(90 506 151)">216 mm</text>
+              </g>
+            </svg>
+            <figcaption>Back board, spine and front board, from left to right. Dashed lines mark the book block. The drawing is illustrative and the gaps are exaggerated.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="pdf" aria-labelledby="pdf-title">
+      <h2 id="pdf-title">PDF Studio</h2>
+      <div class="details">
+        <div class="panel">
+          <h3>Folio preview</h3>
+          <figure>
+            <div class="mat">
+              <div class="spread" aria-hidden="true"><span>8</span><span>1</span></div>
+            </div>
+            <figcaption>Signature 1, sheet 1, front. Page 8 on the left and page 1 on the right.</figcaption>
+          </figure>
+        </div>
+        <div class="panel">
+          <h3>Controls and feedback</h3>
+          <p class="caption">Hover or tab through these sample controls to inspect their states. They do not edit or export files.</p>
+          <div class="actions">
+            <button class="primary" type="button">Choose PDF</button>
+            <button type="button">Rotate page</button>
+            <button type="button" disabled>Download PDF</button>
+          </div>
+          <p class="notice">Print a test sheet before folding the full run.</p>
+          <div class="field">
+            <label for="signature">Maximum pages per signature</label>
+            <input id="signature" type="number" value="6" aria-invalid="true" aria-describedby="signature-hint">
+            <small id="signature-hint" class="error">Enter a multiple of four, such as 8.</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="foundations" aria-labelledby="foundations-title">
+      <h2 id="foundations-title">Foundations</h2>
+      <div class="details">
+        <div class="panel">
+          <h3>Core palette</h3>
+          <div class="swatches">
+            <div><span class="swatch" style="--sample: var(--color-background)"></span>Warm paper</div>
+            <div><span class="swatch" style="--sample: var(--color-surface)"></span>Work surface</div>
+            <div><span class="swatch" style="--sample: var(--color-secondary)"></span>Lavender</div>
+            <div><span class="swatch" style="--sample: var(--color-primary)"></span>Action violet</div>
+            <div><span class="swatch" style="--sample: var(--color-border)"></span>Fine rule</div>
+            <div><span class="swatch" style="--sample: var(--color-foreground)"></span>Ink</div>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Typography</h3>
+          <p class="example-title">Folded signatures</p>
+          <p>Georgia for titles and Geist Variable for instructions and controls.</p>
+          <p class="caption">Caption · Signature 1, sheet 1, front</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

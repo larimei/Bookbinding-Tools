@@ -1,0 +1,98 @@
+/* Review tokens for Bookbinding Tools. See MASTER.md for usage. */
+:root {
+  color-scheme: light;
+
+  --color-background: #F8F6F3;
+  --color-surface: #FFFFFF;
+  --color-muted: #F2EDF5;
+  --color-secondary: #E5DCF2;
+  --color-secondary-hover: #DDD0EC;
+  --color-foreground: #302B37;
+  --color-muted-foreground: #665E6D;
+  --color-primary: #76599B;
+  --color-primary-foreground: #FFFFFF;
+  --color-primary-hover: #654B86;
+  --color-primary-pressed: #563D75;
+  --color-border: #DDD6E5;
+  --color-input: #8E819D;
+  --color-ring: #76599B;
+  --color-disabled: #EEEBEF;
+  --color-disabled-foreground: #625B66;
+  --color-destructive: #952D47;
+  --color-destructive-surface: #FBEEF2;
+  --color-warning: #744A23;
+  --color-warning-surface: #FCF3E7;
+  --color-success: #365F48;
+  --color-success-surface: #EFF6F0;
+  --color-paper: #FFFFFF;
+  --color-board: #E5DCF2;
+  --color-spine: #D1C0E4;
+  --color-dimension: #654B86;
+  --color-block-guide: #665E6D;
+
+  --font-body: "Geist Variable", system-ui, sans-serif;
+  --font-editorial: Georgia, "Times New Roman", serif;
+
+  --text-caption: 0.8125rem;
+  --text-label: 0.875rem;
+  --text-body: 1rem;
+  --text-lead: 1.125rem;
+  --text-section: 1.5rem;
+  --text-title: clamp(2rem, 1.4rem + 2vw, 3rem);
+  --text-measure: 1.25rem;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  --leading-title: 1.12;
+  --leading-heading: 1.25;
+  --leading-compact: 1.4;
+  --leading-body: 1.55;
+
+  --tracking-title: -0.03em;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  --radius-none: 0;
+  --radius-control: 0.25rem;
+  --radius-panel: 0.5rem;
+
+  --border-width: 1px;
+  --border-focus-width: 3px;
+  --border-focus-offset: 2px;
+
+  --shadow-none: none;
+  --shadow-popover: 0 4px 16px rgb(48 43 55 / 10%);
+
+  --layout-max: 73.75rem;
+  --layout-measure: 68ch;
+  --layout-gutter: 1rem;
+  --layout-gutter-wide: 1.5rem;
+  --layout-sidebar: 22rem;
+  --layout-control-min: 2.75rem;
+  --layout-icon: 1.125rem;
+
+  --breakpoint-tablet: 48rem;
+  --breakpoint-desktop: 64rem;
+
+  --motion-fast: 120ms;
+  --motion-standard: 160ms;
+  --motion-ease: ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+    --motion-standard: 0ms;
+  }
+}

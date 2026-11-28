@@ -807,3 +807,35 @@
     width: 100%;
   }
 }
+
+/* Atelier workspace refinement: overrides keep the existing structure intact. */
+.site-header,
+.home-page,
+.tool-page { width: min(1180px, calc(100% - 48px)); }
+.site-header { height: 72px; border-color: var(--border); }
+.brand { color: var(--foreground); font-size: 19px; }
+.brand-mark { width: 24px; height: 28px; border-color: var(--primary); border-radius: 2px 6px 2px 6px; }
+.brand-mark span { border-color: var(--primary); }
+.brand em, .nav-link:hover, .nav-link.active { color: var(--primary); }
+.main-nav { gap: 2px; }
+.nav-link { padding: 8px 10px; border-radius: 0; border-bottom: 2px solid transparent; font-size: 13px; }
+.nav-link:hover, .nav-link.active { background: transparent; border-bottom-color: var(--primary); }
+.language-select { min-height: 34px; border-color: var(--border); border-radius: var(--radius-sm); }
+.home-intro { max-width: 680px; padding: clamp(72px, 10vw, 118px) 0 52px; }
+.eyebrow, .panel-label { text-transform: none; letter-spacing: .04em; font-size: 12px; font-weight: 650; }
+.home-intro h1, .tool-heading h1 { color: var(--foreground); font-size: clamp(42px, 6vw, 68px); line-height: 1.02; }
+.lede { margin: 0; font-size: 17px; }
+.tool-grid { gap: 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.tool-card { min-height: 250px; padding: 25px; border: 0; border-radius: 0; background: transparent; transition: background-color .16s ease; }
+.tool-card + .tool-card { border-left: 1px solid var(--border); }
+.tool-card:hover { transform: none; box-shadow: none; background: var(--secondary); }
+.tool-icon { width: 36px; height: 36px; background: transparent; border-color: var(--border-strong); border-radius: var(--radius-sm); }
+.tool-copy small { text-transform: none; letter-spacing: .04em; font-size: 11px; font-weight: 650; }
+.tool-copy strong { font-size: 24px; }.paper-sample { grid-template-columns: repeat(2, 48px); }.paper-sample b { height: 42px; color: var(--primary); background: var(--surface); border-color: var(--border); }.cover-sample { gap: 5px; }.cover-sample i { height: 82px; }.cover-sample i:nth-child(1), .cover-sample i:nth-child(3) { width: 48px; }.cover-sample i:nth-child(2) { width: 12px; }
+.home-note { margin: 42px 0 55px; padding: 14px 0; background: transparent; border: 0; border-top: 1px solid var(--border); border-radius: 0; }
+.tool-page { padding: 54px 0 70px; }.tool-heading { margin-bottom: 32px; }.tool-heading h1 { font-size: clamp(36px, 4.4vw, 54px); }.tool-heading > p:not(.eyebrow) { margin: 0; }
+.primary-button, .secondary-button { min-height: 38px; border-radius: var(--radius-sm); font-size: 13px; }.primary-button { background: var(--primary); border: 1px solid var(--primary); }.primary-button:hover:not(:disabled) { background: #654783; border-color: #654783; }.secondary-button { border-color: var(--border-strong); background: var(--surface); }.secondary-button:hover:not(:disabled) { background: var(--secondary); }
+.provisional-notice { margin: 0 0 20px; border-radius: var(--radius-sm); }
+.cover-workspace { grid-template-columns: 360px minmax(0, 1fr); gap: 24px; }.input-panel, .drawing-panel { border-color: var(--border); border-radius: var(--radius-md); }.input-panel, .drawing-panel { padding: 22px; }.panel-title h2, .drawing-panel h2 { color: var(--foreground); }.input-panel fieldset { margin-top: 22px; }.measure-field input { border-radius: var(--radius-sm); background: var(--surface); }.drawing-background { fill: #fbfafc; }.dimension { stroke: var(--primary); fill: var(--primary); }
+@media (max-width: 800px) { .site-header, .home-page, .tool-page { width: min(100% - 32px, 1180px); }.cover-workspace { grid-template-columns: 1fr; }.tool-page { padding-top: 44px; } }
+@media (max-width: 600px) { .site-header { height: 64px; }.main-nav { top: 55px; padding: 5px; border-radius: var(--radius-sm); box-shadow: 0 8px 18px rgb(48 43 55 / 10%); }.nav-link { border-bottom: 0; border-left: 2px solid transparent; }.nav-link:hover, .nav-link.active { border-left-color: var(--primary); }.home-intro { padding: 52px 0 42px; }.home-intro h1 { font-size: 45px; }.tool-card { min-height: 220px; }.tool-card + .tool-card { border-top: 1px solid var(--border); border-left: 0; }.tool-page { padding: 38px 0; }.tool-heading h1 { font-size: 38px; }.input-panel, .drawing-panel { padding: 18px; } }

@@ -158,3 +158,11 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* A single quiet workbench: panels explain the document workflow by layout. */
+.pdf-studio { gap: 1rem; }
+.pdf-panel { padding: clamp(18px, 2.5vw, 24px); border-color: var(--border); border-radius: var(--radius-md); box-shadow: none; }
+.pdf-panel h2 { color: var(--foreground); font-size: 1.4rem; margin-top: 0; }
+.pdf-panel input, .pdf-panel select, .pdf-actions button { min-height: 34px; border-color: var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); }
+.pdf-editor { gap: 1.25rem; }.pdf-actions { gap: .4rem; }.pdf-actions button:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); background: var(--secondary); }.pdf-settings { gap: 1rem; }.pdf-settings label { display: grid; gap: .3rem; }.pdf-settings input { margin-top: 0; }
+.pdf-page-preview, .pdf-sheet { border-color: var(--border); background: #faf9fb; }.pdf-page-preview { height: 300px; }.pdf-page-preview canvas { height: 300px; }.pdf-sheet { background: var(--surface); }.pdf-sheet::after { border-color: var(--primary); }.pdf-face-label { margin-bottom: 0; color: var(--foreground) !important; font-weight: 600; }
