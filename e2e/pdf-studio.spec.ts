@@ -5,7 +5,7 @@ import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { numberedPdf } from "./fixtures/numbered-pdf";
 
 async function loadFixture(page: Page) {
-  await page.goto("/booklet");
+  await page.goto("/#/booklet");
   await expect(
     page.getByRole("button", { name: "PDF auswählen" }),
   ).toBeVisible();
@@ -172,7 +172,7 @@ test("edits a PDF with the keyboard and preserves original boxes", async ({
 test("rejects malformed and annotated PDFs and allows a subsequent import", async ({
   page,
 }) => {
-  await page.goto("/booklet");
+  await page.goto("/#/booklet");
   const picker = page.locator("#pdf-file");
   await picker.setInputFiles({
     name: "broken.pdf",
@@ -208,7 +208,7 @@ test("imports and imposes a document beyond the previous 500-page limit", async 
 }) => {
   const source = await PDFDocument.create();
   for (let i = 0; i < 501; i++) source.addPage([200, 300]);
-  await page.goto("/booklet");
+  await page.goto("/#/booklet");
   await expect(
     page.getByRole("button", { name: "PDF auswählen" }),
   ).toBeVisible();
@@ -228,7 +228,7 @@ test("imports and imposes a document beyond the previous 500-page limit", async 
 });
 
 test("shows only the exceeded import limit", async ({ page }) => {
-  await page.goto("/booklet");
+  await page.goto("/#/booklet");
   const input = page.locator("#pdf-file");
   await input.evaluate((picker) => {
     const file = new File([], "too-large.pdf", { type: "application/pdf" });

@@ -52,7 +52,7 @@ test("splits visible sheet halves in order and preserves vector artwork", async 
   page,
 }, testInfo) => {
   await page.setViewportSize({ width: 375, height: 900 });
-  await page.goto("/booklet");
+  await page.goto("/#/booklet");
   await page.locator("#pdf-file").setInputFiles({
     name: "sheets.pdf",
     mimeType: "application/pdf",

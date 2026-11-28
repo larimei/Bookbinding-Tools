@@ -5,7 +5,7 @@ import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 test("shows the full case geometry and exports the three planning measurements", async ({
   page,
 }) => {
-  await page.goto("/cover-calculator");
+  await page.goto("/#/cover-calculator");
 
   await expect(
     page.getByRole("heading", { name: "Maße für deine Buchdecke" }),
@@ -81,10 +81,10 @@ for (const width of [375, 768, 1440]) {
     const tools = page.getByRole("region", { name: "Werkzeuge" });
     await expect(
       tools.getByRole("link", { name: /PDF-Studio/ }),
-    ).toHaveAttribute("href", "/booklet");
+    ).toHaveAttribute("href", "#/booklet");
     await expect(
       tools.getByRole("link", { name: /Buchdecke berechnen/ }),
-    ).toHaveAttribute("href", "/cover-calculator");
+    ).toHaveAttribute("href", "#/cover-calculator");
     await page.evaluate(() => document.fonts.ready);
     expect(
       await page.evaluate(
@@ -101,7 +101,7 @@ for (const width of [375, 768, 1440]) {
     page,
   }, testInfo) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/cover-calculator");
+    await page.goto("/#/cover-calculator");
 
     expect(
       await page

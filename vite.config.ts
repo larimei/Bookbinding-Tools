@@ -8,6 +8,7 @@ const pdfJsRoot = new URL("./node_modules/pdfjs-dist/", import.meta.url);
 
 // https://vite.dev/config/
 export default defineConfig({
+  base: process.env.VITE_BASE_PATH || "/",
   devtools: {
     // Remove this `apply` property to enable devtools for build as well
     apply: "serve",

@@ -1,5 +1,10 @@
 # Implementation plan
 
+- GitHub Pages: build with the `/Bookbinding-Tools/` base path, use hash routes
+  for direct links and refreshes, and deploy the built static assets through
+  GitHub Actions. Verify local and project-path builds, PDF import and export,
+  navigation and keyboard skip link before publication.
+
 - PDF Studio: import and edit one local PDF, render only visible previews, and export edited pages in a worker.
 - Plan folio faces from logical pages and derive a common sheet size from the visible source pages. Preview and export use the same placements, with no added vertical padding.
 - Verify with synthetic numbered pages, edge counts, unsupported inputs, and reopened exports. Physical duplex and folding remain a separate check.

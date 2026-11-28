@@ -22,7 +22,10 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   return (
     <div className="app-shell">
-      <a className="skip-link" href="#main-content">
+      <a className="skip-link" href="#main-content" onClick={(event) => {
+        event.preventDefault();
+        document.getElementById("main-content")?.focus();
+      }}>
         {t.app.skip}
       </a>
       <header className="site-header">
