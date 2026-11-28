@@ -30,8 +30,8 @@
   --color-dimension: #654B86;
   --color-block-guide: #665E6D;
 
-  --font-body: "Geist Variable", system-ui, sans-serif;
-  --font-editorial: Georgia, "Times New Roman", serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-editorial: "Fraunces", Georgia, "Times New Roman", serif;
 
   --text-caption: 0.8125rem;
   --text-label: 0.875rem;

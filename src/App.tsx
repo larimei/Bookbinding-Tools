@@ -1,16 +1,9 @@
 import { lazy, Suspense, useState } from "react";
 import { Link, NavLink, Route, Routes } from "react-router-dom";
-import {
-  ArrowRight,
-  BookOpen,
-  Calculator,
-  Info,
-  Menu,
-  Ruler,
-  Sparkles,
-  X,
-} from "lucide-react";
+import { Book, BookOpen, Calculator, Info, Menu, X } from "lucide-react";
 import "./App.css";
+import { Button } from "./components/ui/button";
+import { cn } from "./lib/utils";
 import { useLanguage } from "./i18n/language";
 const PdfStudio = lazy(() =>
   import("./features/booklet/PdfStudio").then(({ PdfStudio }) => ({
@@ -34,34 +27,31 @@ function App() {
       </a>
       <header className="site-header">
         <Link className="brand" to="/" aria-label={t.app.brandHome}>
-          <span className="brand-mark" aria-hidden="true">
-            <span />
-          </span>
+          <Book aria-hidden="true" />
           <span>
-            {t.app.brandName} <em>{t.app.brandStudio}</em>
+            {t.app.brandName} {t.app.brandStudio}
           </span>
         </Link>
         <nav
-          className={menuOpen ? "main-nav is-open" : "main-nav"}
+          id="main-navigation"
+          className={cn("main-nav", menuOpen && "is-open")}
           aria-label={t.app.nav}
         >
           {navigation.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
               to={to}
-              className={({ isActive }) =>
-                isActive ? "nav-link active" : "nav-link"
-              }
+              className="nav-link"
               onClick={() => setMenuOpen(false)}
             >
-              <Icon size={16} aria-hidden="true" />
+              <Icon aria-hidden="true" />
               {t.app[label]}
             </NavLink>
           ))}
         </nav>
         <div className="header-actions">
           <select
-            className="language-select"
+            className="field-control language-select"
             aria-label={t.app.language}
             value={language}
             onChange={(event) =>
@@ -75,21 +65,21 @@ function App() {
               {t.app.english}
             </option>
           </select>
-          <span className="local-badge">
-            <span aria-hidden="true">•</span> {t.app.local}
-          </span>
-          <button
+          <Button
             className="menu-button"
+            variant="outline"
+            size="icon"
             type="button"
             aria-label={menuOpen ? t.app.closeMenu : t.app.openMenu}
             aria-expanded={menuOpen}
+            aria-controls="main-navigation"
             onClick={() => setMenuOpen(!menuOpen)}
           >
             {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
-          </button>
+          </Button>
         </div>
       </header>
-      <main id="main-content">
+      <main id="main-content" tabIndex={-1}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route
@@ -117,54 +107,75 @@ function Home() {
   const { t } = useLanguage();
   return (
     <div className="home-page">
-      <section className="home-intro">
-        <p className="eyebrow">
-          <Sparkles size={15} aria-hidden="true" /> {t.home.eyebrow}
-        </p>
-        <h1>
-          {t.home.titleStart}
-          <br />
-          <i>{t.home.titleEnd}</i>
-        </h1>
-        <p className="lede">{t.home.intro}</p>
-      </section>
-      <section className="tool-grid" aria-label={t.home.tools}>
-        <Link className="tool-card booklet-card" to="/booklet">
-          <span className="tool-icon">
-            <BookOpen aria-hidden="true" />
-          </span>
-          <span className="tool-copy">
-            <small>{t.home.bookletKicker}</small>
-            <strong>{t.home.bookletTitle}</strong>
-            <span>{t.home.bookletDescription}</span>
-          </span>
-          <ArrowRight className="arrow" aria-hidden="true" />
-          <div className="paper-sample" aria-hidden="true">
-            <b>1</b>
-            <b>8</b>
-            <b>2</b>
-            <b>7</b>
+      <h1 className="home-title" id="tools-title">
+        {t.home.tools}
+      </h1>
+      <section className="tool-grid" aria-labelledby="tools-title">
+        <svg className="open-book" viewBox="0 0 1000 480" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M16 45 Q260 4 500 75 Q740 4 984 45 L984 436 Q740 401 500 467 Q260 401 16 436 Z" fill="#7954A1" />
+          <path className="book-page-left" d="M28 30 Q265 -8 500 64 L500 449 Q265 383 28 421 Z" fill="#fff" stroke="#cbb8dd" strokeWidth="3" />
+          <path className="book-page-right" d="M500 64 Q735 -8 972 30 L972 421 Q735 383 500 449 Z" fill="#fff" stroke="#cbb8dd" strokeWidth="3" />
+          <path d="M500 64 Q488 250 500 449 M500 64 Q512 250 500 449" fill="none" stroke="#d6c6e4" strokeWidth="3" />
+          <path d="M28 421 Q265 383 500 449 Q735 383 972 421" fill="none" stroke="#e9ddf7" strokeWidth="7" />
+        </svg>
+        <Link className="tool-link" to="/booklet">
+          <div>
+            <h2>{t.pdf.title}</h2>
+            <p>{t.home.bookletDescription}</p>
           </div>
+          <svg className="tool-specimen" viewBox="0 0 64 44" aria-hidden="true">
+            <rect
+              className="specimen-paper"
+              x="1"
+              y="1"
+              width="62"
+              height="42"
+              stroke="currentColor"
+            />
+            <path d="M32 1v42" stroke="currentColor" strokeDasharray="3 3" />
+            <text x="16" y="27" textAnchor="middle">
+              8
+            </text>
+            <text x="48" y="27" textAnchor="middle">
+              1
+            </text>
+          </svg>
         </Link>
-        <Link className="tool-card cover-card" to="/cover-calculator">
-          <span className="tool-icon">
-            <Ruler aria-hidden="true" />
-          </span>
-          <span className="tool-copy">
-            <small>{t.home.coverKicker}</small>
-            <strong>{t.home.coverTitle}</strong>
-            <span>{t.home.coverDescription}</span>
-          </span>
-          <ArrowRight className="arrow" aria-hidden="true" />
-          <div className="cover-sample" aria-hidden="true">
-            <i />
-            <i />
-            <i />
+        <Link className="tool-link" to="/cover-calculator">
+          <div>
+            <h2>{t.home.coverTitle}</h2>
+            <p>{t.home.coverDescription}</p>
           </div>
+          <svg className="tool-specimen" viewBox="0 0 64 44" aria-hidden="true">
+            <g stroke="currentColor">
+              <rect
+                className="specimen-board"
+                x="1"
+                y="8"
+                width="24"
+                height="35"
+              />
+              <rect
+                className="specimen-spine"
+                x="29"
+                y="8"
+                width="6"
+                height="35"
+              />
+              <rect
+                className="specimen-board"
+                x="39"
+                y="8"
+                width="24"
+                height="35"
+              />
+              <path d="M39 0v5m0-2.5h24M63 0v5" />
+            </g>
+          </svg>
         </Link>
       </section>
       <section className="home-note">
-        <Info size={18} aria-hidden="true" />
+        <Info aria-hidden="true" />
         <p>
           <strong>{t.home.privateTitle}</strong> {t.home.privateDescription}
         </p>

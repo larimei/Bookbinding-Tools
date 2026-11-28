@@ -42,6 +42,19 @@ export default defineConfig({
         });
       },
     },
+    {
+      name: "font-license-notices",
+      apply: "build",
+      generateBundle() {
+        for (const name of ["fraunces-OFL.txt", "inter-OFL.txt"]) {
+          const url = new URL(
+            `./design-system/bookbinding-tools/fonts/${name}`,
+            import.meta.url,
+          );
+          this.emitFile({ type: "asset", fileName: name, source: readFileSync(url) });
+        }
+      },
+    },
   ],
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },

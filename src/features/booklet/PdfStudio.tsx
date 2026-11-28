@@ -25,6 +25,7 @@ import {
   type StudioIssue,
 } from "../../domain/studio-error";
 import { interpolate, useLanguage } from "../../i18n/language";
+import { Button } from "../../components/ui/button";
 import "./studio.css";
 
 GlobalWorkerOptions.workerSrc = workerUrl;
@@ -240,7 +241,7 @@ function Workspace({ file }: { file: File }) {
   return (
     <>
       {error && (
-        <p className="provisional-notice" role="alert">
+        <p className="notice" role="alert">
           {errorText(error)}
         </p>
       )}
@@ -248,12 +249,16 @@ function Workspace({ file }: { file: File }) {
         !error && <p role="status">{t.pdf.opening}</p>
       ) : (
         <>
-          <section className="pdf-panel" aria-labelledby="page-editor">
+          <section
+            className="work-panel pdf-panel"
+            aria-labelledby="page-editor"
+          >
             <h2 id="page-editor">{t.pdf.edit}</h2>
             <div className="pdf-editor">
               <div>
                 <label htmlFor="pdf-page">{t.pdf.logical}</label>
                 <select
+                  className="field-control"
                   id="pdf-page"
                   size={Math.min(8, Math.max(2, pages.length))}
                   value={selected}
@@ -272,33 +277,48 @@ function Workspace({ file }: { file: File }) {
                   ))}
                 </select>
                 <div className="pdf-actions">
-                  <button
+                  <Button
+                    variant="outline"
                     type="button"
                     disabled={selected === 0}
                     onClick={() => edit("up")}
                   >
-                    <ArrowUp /> {t.pdf.up}
-                  </button>
-                  <button
+                    <ArrowUp data-icon="inline-start" aria-hidden="true" />{" "}
+                    {t.pdf.up}
+                  </Button>
+                  <Button
+                    variant="outline"
                     type="button"
                     disabled={selected === pages.length - 1}
                     onClick={() => edit("down")}
                   >
-                    <ArrowDown /> {t.pdf.down}
-                  </button>
-                  <button type="button" onClick={() => edit("rotate")}>
-                    <RotateCw /> {t.pdf.rotate}
-                  </button>
-                  <button
+                    <ArrowDown data-icon="inline-start" aria-hidden="true" />{" "}
+                    {t.pdf.down}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    type="button"
+                    onClick={() => edit("rotate")}
+                  >
+                    <RotateCw data-icon="inline-start" aria-hidden="true" />{" "}
+                    {t.pdf.rotate}
+                  </Button>
+                  <Button
+                    variant="destructive"
                     type="button"
                     disabled={pages.length === 1}
                     onClick={() => edit("delete")}
                   >
-                    <Trash2 /> {t.pdf.delete}
-                  </button>
-                  <button type="button" onClick={() => edit("insert")}>
+                    <Trash2 data-icon="inline-start" aria-hidden="true" />{" "}
+                    {t.pdf.delete}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    type="button"
+                    onClick={() => edit("insert")}
+                  >
                     {t.pdf.insert}
-                  </button>
+                  </Button>
                 </div>
               </div>
               <div className="pdf-page-preview">
@@ -309,33 +329,35 @@ function Workspace({ file }: { file: File }) {
                 />
               </div>
             </div>
-            <button
-              type="button"
-              className="primary-button"
-              disabled={busy}
-              onClick={() => save("edit")}
-            >
-              {t.pdf.saveEdit}
-            </button>
+            <Button type="button" disabled={busy} onClick={() => save("edit")}>
+              {t.pdf.exportEdit}
+            </Button>
           </section>
-          <section className="pdf-panel" aria-labelledby="split-sheets">
+          <section
+            className="work-panel pdf-panel"
+            aria-labelledby="split-sheets"
+          >
             <h2 id="split-sheets">{t.pdf.split}</h2>
             <p>{t.pdf.splitDescription}</p>
-            <button
-              type="button"
-              className="primary-button"
-              disabled={busy}
-              onClick={() => save("split")}
-            >
-              {t.pdf.saveSplit}
-            </button>
+            <Button type="button" disabled={busy} onClick={() => save("split")}>
+              {t.pdf.exportSplit}
+            </Button>
           </section>
-          <section className="pdf-panel" aria-labelledby="print-plan">
+          <section
+            className="work-panel pdf-panel"
+            aria-labelledby="print-plan"
+          >
             <h2 id="print-plan">{t.pdf.print}</h2>
-            <div className="pdf-settings">
+            <div
+              className="pdf-settings"
+              role="group"
+              aria-labelledby="print-plan"
+              aria-describedby={settingError ? "print-plan-error" : undefined}
+            >
               <label>
                 {t.pdf.maxSignature}
                 <input
+                  className="field-control"
                   type="number"
                   min="4"
                   max="128"
@@ -347,6 +369,7 @@ function Workspace({ file }: { file: File }) {
               <label>
                 {t.pdf.leading}
                 <input
+                  className="field-control"
                   type="number"
                   min="0"
                   max="128"
@@ -356,7 +379,7 @@ function Workspace({ file }: { file: File }) {
               </label>
             </div>
             {settingError && (
-              <p className="provisional-notice" role="alert">
+              <p id="print-plan-error" className="notice" role="alert">
                 {errorText(settingError)}
               </p>
             )}
@@ -365,6 +388,7 @@ function Workspace({ file }: { file: File }) {
                 <label className="pdf-face-picker">
                   {t.pdf.face}
                   <select
+                    className="field-control"
                     value={visibleIndex}
                     onChange={(event) =>
                       setFaceIndex(Number(event.target.value))
@@ -434,14 +458,13 @@ function Workspace({ file }: { file: File }) {
               </>
             )}
             <p>{t.pdf.printDescription}</p>
-            <button
+            <Button
               type="button"
-              className="primary-button"
               disabled={busy || !plan}
               onClick={() => plan && save(plan)}
             >
-              {t.pdf.savePrint}
-            </button>
+              {t.pdf.exportPrint}
+            </Button>
           </section>
           {busy && <p role="status">{t.pdf.saving}</p>}
         </>
@@ -461,15 +484,15 @@ export function PdfStudio() {
         <h1>{t.pdf.title}</h1>
         <p>{t.pdf.intro}</p>
       </div>
-      <div className="pdf-panel">
-        <button
-          className="secondary-button"
+      <div className="work-panel pdf-panel">
+        <Button
+          variant={source ? "outline" : "default"}
           type="button"
           aria-describedby="pdf-import-description"
           onClick={() => picker.current?.click()}
         >
           {t.pdf.choose}
-        </button>
+        </Button>
         <input
           ref={picker}
           id="pdf-file"
@@ -496,7 +519,8 @@ export function PdfStudio() {
         {source && (
           <div className="pdf-actions">
             <span>{source.file.name}</span>
-            <button
+            <Button
+              variant="outline"
               type="button"
               onClick={() => {
                 setSource(undefined);
@@ -504,10 +528,14 @@ export function PdfStudio() {
               }}
             >
               {t.pdf.close}
-            </button>
+            </Button>
           </div>
         )}
-        {error && <p role="alert">{errorText(error)}</p>}
+        {error && (
+          <p className="notice" role="alert">
+            {errorText(error)}
+          </p>
+        )}
       </div>
       {source && <Workspace key={source.version} file={source.file} />}
     </div>

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { calculateCover, type CoverInput } from "../../domain/cover";
 import { toIssue, type StudioIssue } from "../../domain/studio-error";
 import { interpolate, useLanguage } from "../../i18n/language";
+import { Button } from "../../components/ui/button";
 import "./cover.css";
 
 const fields = [
@@ -190,6 +191,7 @@ export function CoverCalculator() {
         fields.map(({ key, initial }) => [key, initial]),
       ) as Record<keyof CoverInput, string>,
   );
+  const [downloadError, setDownloadError] = useState(false);
   let geometry: Geometry | undefined;
   let error: StudioIssue | undefined;
   try {
@@ -208,49 +210,57 @@ export function CoverCalculator() {
     error = toIssue(reason, "invalidCover");
   }
 
-  function download(geometry: Geometry) {
+  async function download(geometry: Geometry) {
+    setDownloadError(false);
+    try {
     const lines = results.map((key) =>
       interpolate(t.cover.downloadMeasure, {
         label: t.cover[key],
         value: format(geometry[key]),
       }),
     );
-    const url = URL.createObjectURL(
-      new Blob(
-        [
-          [
-            t.cover.downloadTitle,
-            ...lines,
-            t.cover.downloadGap,
-            t.cover.downloadFit,
-          ].join("\r\n"),
-        ],
-        { type: "text/plain;charset=utf-8" },
-      ),
-    );
+    const { exportCoverPdf } = await import("../../lib/pdf/cover-export");
+    const bytes = await exportCoverPdf({
+      geometry,
+      square: Number(values.square),
+      title: t.cover.downloadTitle,
+      measurements: lines,
+      inputs: fields.map(({ key }) => `${t.cover[key]}: ${format(Number(values[key]))}`),
+      notes: [t.cover.downloadGap, t.cover.downloadFit],
+      labels: [t.cover.backCover, t.cover.spine, t.cover.frontCover],
+    });
+    const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: "application/pdf" }));
     const link = document.createElement("a");
     link.href = url;
     link.download = t.cover.filename;
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch {
+      setDownloadError(true);
+    }
   }
 
   return (
     <div className="tool-page cover-page">
       <div className="tool-heading">
-        <p className="eyebrow">{t.cover.kicker}</p>
+        <p className="cover-method">{t.cover.kicker}</p>
         <h1>{t.cover.title}</h1>
         <p>{t.cover.intro}</p>
       </div>
       <div className="cover-workspace">
-        <section className="input-panel" aria-labelledby="measurements-title">
+        <section
+          className="work-panel input-panel"
+          aria-labelledby="measurements-title"
+        >
           <div className="panel-title">
             <div>
               <h2 id="measurements-title">{t.cover.inputTitle}</h2>
               <p>{t.cover.inputUnit}</p>
             </div>
           </div>
-          <fieldset>
+          <fieldset
+            aria-describedby={error ? "cover-measurements-error" : undefined}
+          >
             <legend className="sr-only">{t.cover.inputs}</legend>
             {fields.map(({ key }) => (
               <div className="measure-field" key={key}>
@@ -261,6 +271,7 @@ export function CoverCalculator() {
                 <div>
                   <input
                     id={key}
+                    className="field-control"
                     type="number"
                     inputMode="decimal"
                     min={0}
@@ -280,12 +291,15 @@ export function CoverCalculator() {
             ))}
           </fieldset>
           {error && (
-            <p role="alert" className="cover-error">
+            <p id="cover-measurements-error" role="alert" className="notice">
               {errorText(error)}
             </p>
           )}
         </section>
-        <section className="drawing-panel" aria-labelledby="result-title">
+        <section
+          className="work-panel drawing-panel"
+          aria-labelledby="result-title"
+        >
           <h2 id="result-title">{t.cover.resultTitle}</h2>
           {geometry ? (
             <>
@@ -313,14 +327,14 @@ export function CoverCalculator() {
               {t.cover.reference}
             </a>
           </p>
-          <button
-            className="secondary-button"
+          <Button
             type="button"
             disabled={!geometry}
-            onClick={() => geometry && download(geometry)}
+            onClick={() => geometry && void download(geometry)}
           >
             {t.cover.download}
-          </button>
+          </Button>
+          {downloadError && <p role="alert" className="notice">{t.errors.pdfFailed}</p>}
         </section>
       </div>
     </div>

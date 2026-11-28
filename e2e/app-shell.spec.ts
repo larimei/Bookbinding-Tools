@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
+import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 
 test("shows the full case geometry and exports the three planning measurements", async ({
   page,
@@ -46,20 +47,56 @@ test("shows the full case geometry and exports the three planning measurements",
     }),
   ).toBeVisible();
   const downloadPromise = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Liste herunterladen" }).click();
+  await page.getByRole("button", { name: "PDF herunterladen" }).click();
   const download = await downloadPromise;
   const path = await download.path();
-  expect(await readFile(path, "utf8")).toContain(
-    "Cover Width: 144 mm\r\nCover Height: 216 mm\r\nDistance from the Spine: 8 mm",
-  );
+  expect(download.suggestedFilename()).toBe("buchdecke-zuschnitt.pdf");
+  const pdf = getDocument({ data: new Uint8Array(await readFile(path)), useSystemFonts: true });
+  const document = await pdf.promise;
+  expect(document.numPages).toBe(1);
+  const pdfPage = await document.getPage(1);
+  const content = await pdfPage.getTextContent();
+  const text = content.items.flatMap(item => "str" in item ? [item.str] : []).join(" ");
+  expect(text).toContain("Cover Width: 144 mm");
+  expect(text).toContain("Cover Height: 216 mm");
+  expect(text).toContain("Distance from the Spine: 8 mm");
+  expect((await pdfPage.getOperatorList()).fnArray.length).toBeGreaterThan(30);
+  await pdf.destroy();
   await page.getByLabel("Cover Board Thickness").fill("0");
   await expect(page.getByRole("alert")).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Liste herunterladen" }),
+    page.getByRole("button", { name: "PDF herunterladen" }),
   ).toBeDisabled();
 });
 
 for (const width of [375, 768, 1440]) {
+  test(`shows both tools on the ${width}px homepage`, async ({
+    page,
+  }, testInfo) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Werkzeuge" }),
+    ).toBeVisible();
+    const tools = page.getByRole("region", { name: "Werkzeuge" });
+    await expect(
+      tools.getByRole("link", { name: /PDF-Studio/ }),
+    ).toHaveAttribute("href", "/booklet");
+    await expect(
+      tools.getByRole("link", { name: /Buchdecke berechnen/ }),
+    ).toHaveAttribute("href", "/cover-calculator");
+    await page.evaluate(() => document.fonts.ready);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await page.screenshot({
+      path: testInfo.outputPath(`home-${width}.png`),
+      fullPage: true,
+    });
+  });
+
   test(`keeps the cover workspace within the ${width}px viewport`, async ({
     page,
   }, testInfo) => {

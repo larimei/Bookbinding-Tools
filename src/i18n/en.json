@@ -1,10 +1,10 @@
-{
+﻿{
   "app": {
-    "title": "Bookbinder Studio",
-    "brandName": "Bookbinder",
-    "brandStudio": "Studio",
+    "title": "Bookbing Tools",
+    "brandName": "Bookbing",
+    "brandStudio": "Tools",
     "skip": "Skip to content",
-    "brandHome": "Bookbinder Studio, home",
+    "brandHome": "Bookbing Tools, home",
     "nav": "Main navigation",
     "booklet": "Booklet",
     "cover": "Book cover",
@@ -17,19 +17,12 @@
     "loading": "Loading PDF Studio…"
   },
   "home": {
-    "eyebrow": "Tools for thoughtfully made books",
-    "titleStart": "From folded sheets",
-    "titleEnd": "to book covers.",
-    "intro": "A quiet workspace for planning booklets and book covers in your browser.",
-    "tools": "Choose a tool",
-    "bookletKicker": "Paper & fold",
-    "bookletTitle": "Make a booklet",
+    "tools": "Tools",
     "bookletDescription": "Arrange PDF pages and prepare them as signatures.",
-    "coverKicker": "Board & covering",
     "coverTitle": "Calculate cover boards",
     "coverDescription": "Enter measurements and prepare a cutting list.",
     "privateTitle": "Your files stay on your device.",
-    "privateDescription": "Bookbinder Studio processes documents locally and does not save them automatically."
+    "privateDescription": "Bookbing Tools processes documents locally and does not save them automatically."
   },
   "pdf": {
     "title": "PDF Studio",
@@ -51,10 +44,14 @@
     "rotate": "Rotate 90°",
     "delete": "Delete",
     "insert": "Insert blank after",
-    "saveEdit": "Save edited PDF",
+    "export": "Save PDF",
+    "exportFormat": "Output format",
+    "exportEdit": "Save edited PDF",
+    "exportSplit": "Save split PDF",
+    "exportPrint": "Save signatures as PDF",
+    "save": "Save PDF",
     "split": "Split sheets",
     "splitDescription": "Each page is split vertically down the middle. The PDF lists the left half before the right half of each page, using the current order and rotation.",
-    "saveSplit": "Save split PDF",
     "print": "Print signatures",
     "maxSignature": "Max. pages per signature",
     "leading": "Leading blank pages",
@@ -64,7 +61,6 @@
     "back": "Back",
     "faceSummary": "Left: {left} · Right: {right}",
     "printDescription": "Sheet size follows the source PDF pages. Print at 100% and set duplex to flip along the edge parallel to the fold. Print a test sheet to check the orientation.",
-    "savePrint": "Save signatures as PDF",
     "saving": "Creating PDF…",
     "editSuffix": "edited",
     "splitSuffix": "split",
@@ -106,12 +102,12 @@
     "empty": "Enter valid measurements to see the results and drawing.",
     "fit": "Check the fit on the text block before cutting. The covering material’s thickness and stretch can change the joint gap.",
     "reference": "Peter Thomas’s bookbinding guide",
-    "download": "Download measurements",
+    "download": "Download PDF",
     "downloadTitle": "Square-back cover – planning dimensions",
     "downloadMeasure": "{label}: {value}",
     "downloadGap": "Measure the gap between the spine board and each cover board while the case is flat.",
     "downloadFit": "Check the fit on the text block with the chosen covering material before cutting.",
-    "filename": "cover-board-measurements.txt"
+    "filename": "cover-board-measurements.pdf"
   },
   "errors": {
     "invalidCover": "Invalid measurements.",

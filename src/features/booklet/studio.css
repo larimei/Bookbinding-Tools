@@ -1,110 +1,73 @@
-.pdf-studio {
-  display: grid;
-  gap: 1.25rem;
+.pdf-panel p:not(.notice) {
+  max-width: var(--layout-measure);
+  color: var(--muted-foreground);
 }
-.pdf-studio .tool-heading {
-  margin-bottom: 0;
-}
-.pdf-panel {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  min-width: 0;
-  padding: clamp(16px, 3vw, 30px);
-}
-.pdf-panel h2 {
-  font:
-    500 1.6rem Georgia,
-    serif;
-  margin-bottom: 1rem;
-}
-.pdf-panel p {
-  color: var(--muted-ink);
-  font-size: 0.875rem;
-  margin-top: 0.75rem;
-}
+
 .pdf-panel label {
-  font-size: 0.875rem;
-  font-weight: 650;
-  display: block;
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
 }
-.pdf-panel input,
-.pdf-panel select,
-.pdf-actions button {
-  border: 1px solid var(--line-strong);
-  border-radius: 6px;
-  background: var(--warm-white);
-  padding: 0.45rem 0.6rem;
-  max-width: 100%;
+
+.pdf-panel .field-control {
+  font-size: var(--text-body);
 }
+#pdf-page {
+  width: 100%;
+  margin-top: var(--space-1);
+}
+#pdf-page option {
+  padding: var(--space-1);
+}
+#pdf-page option:checked {
+  font-weight: var(--weight-semibold);
+}
+
 .pdf-editor {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 1rem;
+  gap: var(--space-4);
 }
-.pdf-editor select {
-  width: 100%;
-  margin: 0.35rem 0;
-}
-.pdf-editor option {
-  padding: 0.25rem;
-}
+
 .pdf-actions,
 .pdf-settings {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
+  gap: var(--space-2);
+}
+
+.pdf-editor .pdf-actions {
+  margin-top: var(--space-3);
 }
 .pdf-actions span {
   overflow-wrap: anywhere;
 }
-.pdf-actions button {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  font-size: 0.85rem;
-}
-.pdf-actions svg {
-  width: 1rem;
-  height: 1rem;
-}
-.pdf-actions button:disabled {
-  opacity: 0.5;
-}
-.pdf-panel button:not(:disabled) {
-  cursor: pointer;
-}
-.pdf-panel :is(select, input):focus-visible {
-  outline: 2px solid var(--violet);
-  outline-offset: 2px;
-}
 .pdf-settings {
-  gap: 0.8rem;
-}
-.pdf-settings :is(select, input),
-.pdf-face-picker select {
-  display: block;
-  margin-top: 0.25rem;
+  gap: var(--space-4);
 }
 .pdf-settings input {
-  width: 9rem;
+  width: calc(var(--space-16) + var(--space-6));
 }
 .pdf-face-picker {
-  margin: 1rem 0 0.6rem;
+  justify-self: start;
+  max-width: 100%;
 }
+
 .pdf-page-preview,
 .pdf-sheet {
-  background: var(--lavender-pale);
   overflow: hidden;
-  border: 1px solid var(--line-strong);
+  border: var(--border-width) solid var(--input);
 }
+
 .pdf-page-preview {
-  height: 280px;
   display: grid;
   place-items: center;
+  height: var(--layout-sidebar);
+  background: var(--muted);
 }
+
 .pdf-image {
   display: grid;
   place-items: center;
@@ -112,26 +75,30 @@
   height: 100%;
   overflow: hidden;
 }
+
 .pdf-image canvas {
   width: 100%;
   height: 100%;
   object-fit: contain;
 }
 .pdf-page-preview canvas {
-  height: 280px;
+  height: var(--layout-sidebar);
 }
+
 .pdf-sheet {
-  width: min(100%, 680px);
+  width: min(100%, var(--layout-measure));
   position: relative;
-  background: white;
+  background: var(--color-paper);
 }
+
 .pdf-sheet::after {
   content: "";
   position: absolute;
   inset: 0 0 0 50%;
-  border-left: 1px dashed var(--violet);
+  border-left: var(--border-width) dashed var(--color-dimension);
   pointer-events: none;
 }
+
 .pdf-placement,
 .pdf-blank {
   position: absolute;
@@ -141,28 +108,31 @@
   width: 50%;
   display: grid;
   place-items: center;
-  color: var(--muted-ink);
-  font-size: 0.8rem;
+  color: var(--muted-foreground);
+  font-size: var(--text-caption);
 }
+
 .pdf-placement .pdf-image span {
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
 }
 .pdf-placement canvas {
   object-fit: fill;
 }
-.pdf-panel .provisional-notice {
-  margin: 0.75rem 0;
-}
-@media (max-width: 660px) {
-  .pdf-editor {
-    grid-template-columns: 1fr;
-  }
+.pdf-face-label {
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
 }
 
-/* A single quiet workbench: panels explain the document workflow by layout. */
-.pdf-studio { gap: 1rem; }
-.pdf-panel { padding: clamp(18px, 2.5vw, 24px); border-color: var(--border); border-radius: var(--radius-md); box-shadow: none; }
-.pdf-panel h2 { color: var(--foreground); font-size: 1.4rem; margin-top: 0; }
-.pdf-panel input, .pdf-panel select, .pdf-actions button { min-height: 34px; border-color: var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); }
-.pdf-editor { gap: 1.25rem; }.pdf-actions { gap: .4rem; }.pdf-actions button:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); background: var(--secondary); }.pdf-settings { gap: 1rem; }.pdf-settings label { display: grid; gap: .3rem; }.pdf-settings input { margin-top: 0; }
-.pdf-page-preview, .pdf-sheet { border-color: var(--border); background: #faf9fb; }.pdf-page-preview { height: 300px; }.pdf-page-preview canvas { height: 300px; }.pdf-sheet { background: var(--surface); }.pdf-sheet::after { border-color: var(--primary); }.pdf-face-label { margin-bottom: 0; color: var(--foreground) !important; font-weight: 600; }
+.pdf-export {
+  align-items: start;
+}
+.pdf-export .field-control {
+  max-width: var(--layout-measure);
+}
+
+@media (min-width: 64rem) {
+  .pdf-editor {
+    grid-template-columns: var(--layout-sidebar) minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+}

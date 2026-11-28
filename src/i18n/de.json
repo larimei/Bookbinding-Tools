@@ -1,10 +1,10 @@
-{
+﻿{
   "app": {
-    "title": "Bookbinder Studio",
-    "brandName": "Bookbinder",
-    "brandStudio": "Studio",
+    "title": "Bookbing Tools",
+    "brandName": "Bookbing",
+    "brandStudio": "Tools",
     "skip": "Zum Inhalt springen",
-    "brandHome": "Bookbinder Studio, Startseite",
+    "brandHome": "Bookbing Tools, Startseite",
     "nav": "Hauptnavigation",
     "booklet": "Broschüre",
     "cover": "Buchdecke",
@@ -17,19 +17,12 @@
     "loading": "PDF-Studio wird geladen …"
   },
   "home": {
-    "eyebrow": "Werkzeuge für sorgfältige Bücher",
-    "titleStart": "Vom Bogen bis zur",
-    "titleEnd": "Buchdecke.",
-    "intro": "Eine ruhige Werkbank für die Planung deiner Broschüren und Buchdecken – direkt in deinem Browser.",
-    "tools": "Werkzeuge auswählen",
-    "bookletKicker": "Papier & Falz",
-    "bookletTitle": "Broschüre anlegen",
+    "tools": "Werkzeuge",
     "bookletDescription": "PDF-Seiten ordnen und als Signaturen vorbereiten.",
-    "coverKicker": "Pappe & Bezug",
     "coverTitle": "Buchdecke berechnen",
     "coverDescription": "Maße erfassen und eine Zuschnittliste vorbereiten.",
     "privateTitle": "Deine Dateien bleiben bei dir.",
-    "privateDescription": "Bookbinder Studio verarbeitet Dokumente lokal und speichert sie nicht automatisch."
+    "privateDescription": "Bookbing Tools verarbeitet Dokumente lokal und speichert sie nicht automatisch."
   },
   "pdf": {
     "title": "PDF-Studio",
@@ -51,10 +44,14 @@
     "rotate": "90° drehen",
     "delete": "Löschen",
     "insert": "Leerseite danach",
-    "saveEdit": "Bearbeitete PDF speichern",
+    "export": "PDF speichern",
+    "exportFormat": "Ausgabeformat",
+    "exportEdit": "Bearbeitete PDF speichern",
+    "exportSplit": "Halbierte PDF speichern",
+    "exportPrint": "Signaturen als PDF speichern",
+    "save": "PDF speichern",
     "split": "Druckbogen halbieren",
     "splitDescription": "Jede Seite wird senkrecht in der Mitte geteilt. Die PDF enthält zuerst die linke, dann die rechte Hälfte jeder Seite. Die aktuelle Reihenfolge und Drehung werden übernommen.",
-    "saveSplit": "Halbierte PDF speichern",
     "print": "Signaturen drucken",
     "maxSignature": "Max. Seiten je Signatur",
     "leading": "Leerseiten am Anfang",
@@ -64,7 +61,6 @@
     "back": "Rückseite",
     "faceSummary": "Links: {left} · Rechts: {right}",
     "printDescription": "Die Bogengröße ergibt sich aus den PDF-Seiten. Im Druckdialog 100 % und Duplex mit Wendung an der zur Falz parallelen Kante wählen. Einen Probebogen drucken und die Ausrichtung prüfen.",
-    "savePrint": "Signaturen als PDF speichern",
     "saving": "PDF wird erstellt …",
     "editSuffix": "bearbeitet",
     "splitSuffix": "halbiert",
@@ -106,12 +102,12 @@
     "empty": "Gib gültige Maße ein, um die Berechnung und Skizze anzuzeigen.",
     "fit": "Prüfe die Passung vor dem Zuschnitt am Buchblock. Die Dicke und Dehnbarkeit des Bezugs können den Gelenkspalt verändern.",
     "reference": "Bindeanleitung nach Peter Thomas",
-    "download": "Liste herunterladen",
+    "download": "PDF herunterladen",
     "downloadTitle": "Buchdecke mit geradem Rücken – Planungsmaße",
     "downloadMeasure": "{label}: {value}",
     "downloadGap": "Den Abstand je Seite zwischen Rückenpappe und Deckelpappe an der flach liegenden Decke messen.",
     "downloadFit": "Vor dem Zuschnitt am Buchblock und mit dem gewählten Bezugsmaterial prüfen.",
-    "filename": "buchdecke-zuschnitt.txt"
+    "filename": "buchdecke-zuschnitt.pdf"
   },
   "errors": {
     "invalidCover": "Ungültige Maße.",

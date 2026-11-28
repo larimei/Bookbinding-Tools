@@ -23,6 +23,26 @@ Open decisions: supported binding methods, formula provenance, PDF size limits, 
 
 ## UI refinement — 2026-11-28
 
+- Export the cover planning measurements and a vector sketch as a PDF using
+  the same calculated geometry as the on-screen diagram. Include input values
+  and fit guidance; reopen generated PDFs in browser tests.
+
+- Rename the site Bookbing Tools, restore the separate PDF export buttons, and
+  present the two home links as pages of an open book. Verify both layouts and
+  the existing PDF export tests.
+
+- Rename the application to Bookbindin Tools. Keep all three PDF output
+  formats, but expose them through one format selector and one final save
+  button at the bottom of the workflow. Align the desktop navigation controls
+  to the right; verify the localized export flow and responsive layout.
+
+- Apply the approved atelier system to the React app. Import the approved CSS
+  tokens directly, map shadcn roles to them, and reuse the local Fraunces and
+  Inter assets. Keep the home heading compact and show the two tools first.
+- Scope changes to presentation and accessibility. Verify both tools and routes
+  with lint, type checking, unit and browser tests, and the production build.
+  Inspect desktop, tablet and mobile screenshots with synthetic PDFs.
+
 - Design review follow-up: persist a standalone atelier design system, a local
   HTML specimen and matching JSON/CSS tokens. Assume light mode and existing
   local font resources. Verify token parity, contrast and responsive rendering

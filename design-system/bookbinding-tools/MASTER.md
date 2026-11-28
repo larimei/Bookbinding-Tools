@@ -50,10 +50,16 @@ implementing. Keep preview mats separate from the white PDF paper.
 
 ## Typography
 
-Use Georgia (Times New Roman, serif fallback) for editorial headings and Geist
-Variable (system UI, sans-serif fallback) everywhere else. Bundle any required
-fonts locally. Use tabular figures for measurements and page numbers, sentence
-case for controls, and a maximum prose measure of 68ch.
+Use Fraunces (Georgia fallback) for editorial headings and Inter (system UI
+fallback) for instructions, controls and values. The preview opens with this
+pairing, with Source Serif 4 and Source Sans 3 or Georgia and Geist Variable
+available for comparison on the same type scale. Fraunces and Inter are local
+variable fonts with [Fraunces licensing](fonts/fraunces-OFL.txt) and
+[Inter licensing](fonts/inter-OFL.txt). The Source comparison uses local Adobe
+release files with [Source Serif 4 licensing](fonts/source-serif-4-OFL.md)
+and [Source Sans 3 licensing](fonts/source-sans-3-OFL.md).
+Use tabular figures for measurements and page numbers, sentence case for
+controls, and a maximum prose measure of 68ch.
 
 | Role | Family | Size | Weight | Line height |
 | --- | --- | --- | --- | --- |

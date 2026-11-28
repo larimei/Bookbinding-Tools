@@ -7,12 +7,44 @@
   <link rel="stylesheet" href="tokens.css">
   <style>
     @font-face {
+      font-family: "Fraunces";
+      src: url("fonts/fraunces.ttf") format("truetype");
+      font-weight: 100 900;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Inter";
+      src: url("fonts/inter.ttf") format("truetype");
+      font-weight: 100 900;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Source Serif 4";
+      src: url("fonts/source-serif-4.woff2") format("woff2");
+      font-weight: 200 900;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Source Sans 3";
+      src: url("fonts/source-sans-3.woff2") format("woff2");
+      font-weight: 200 900;
+      font-display: swap;
+    }
+    @font-face {
       font-family: "Geist Variable";
       src: url("../../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2") format("woff2");
       font-weight: 100 900;
       font-display: swap;
     }
     * { box-sizing: border-box; }
+    :root[data-type="source"] {
+      --font-body: "Source Sans 3", system-ui, sans-serif;
+      --font-editorial: "Source Serif 4", Georgia, "Times New Roman", serif;
+    }
+    :root[data-type="original"] {
+      --font-body: "Geist Variable", system-ui, sans-serif;
+      --font-editorial: Georgia, "Times New Roman", serif;
+    }
     body {
       margin: 0;
       background: var(--color-background);
@@ -58,8 +90,8 @@
     }
     .panel > * + * { margin-top: var(--space-4); }
     .field { display: grid; gap: var(--space-1); }
-    label, button { font-size: var(--text-label); font-weight: var(--weight-semibold); }
-    input, button {
+    label, button, select { font-size: var(--text-label); font-weight: var(--weight-semibold); }
+    input, button, select {
       min-height: var(--layout-control-min);
       max-width: 100%;
       border: var(--border-width) solid var(--color-input);
@@ -70,6 +102,7 @@
       font-family: inherit;
     }
     input { width: 8rem; font-size: var(--text-body); font-variant-numeric: tabular-nums; }
+    .type-picker { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-4); }
     input[aria-invalid="true"] { border-color: var(--color-destructive); }
     button { cursor: pointer; transition: background-color var(--motion-fast) var(--motion-ease); }
     button:hover:enabled { background: var(--color-muted); }
@@ -129,6 +162,14 @@
   <main id="main" tabindex="-1">
     <h1>Atelier design system</h1>
     <p class="lead">Review the palette, typography and controls against the everyday work of planning a book cover and folding a signature.</p>
+    <div class="type-picker">
+      <label for="type-pair">Typeface pairing</label>
+      <select id="type-pair" autocomplete="off">
+        <option value="fraunces" selected>Fraunces + Inter</option>
+        <option value="source">Source Serif 4 + Source Sans 3</option>
+        <option value="original">Georgia + Geist Variable</option>
+      </select>
+    </div>
 
     <section id="cover" aria-labelledby="cover-title">
       <h2 id="cover-title">Cover calculator</h2>
@@ -222,11 +263,19 @@
         <div class="panel">
           <h3>Typography</h3>
           <p class="example-title">Folded signatures</p>
-          <p>Georgia for titles and Geist Variable for instructions and controls.</p>
+          <p>Serif for titles and sans serif for instructions and controls.</p>
           <p class="caption">Caption · Signature 1, sheet 1, front</p>
         </div>
       </div>
     </section>
   </main>
+  <script>
+    const typePair = document.querySelector("#type-pair");
+    function applyTypePair() {
+      document.documentElement.dataset.type = typePair.value;
+    }
+    typePair.addEventListener("change", applyTypePair);
+    applyTypePair();
+  </script>
 </body>
 </html>

@@ -1,64 +1,149 @@
-@import "tailwindcss";
-@import "@fontsource-variable/geist";
+@import "tailwindcss" source(none);
+@import "../design-system/bookbinding-tools/tokens.css";
+@source "./";
 
-:root {
-  font-family: "Geist Variable", system-ui, sans-serif;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  --background: #f8f7fa;
-  --surface: #ffffff;
-  --secondary: #e5dcf2;
-  --primary: #76599b;
-  --primary-foreground: #ffffff;
-  --border: #ddd6e5;
-  --border-strong: #cfc5da;
-  --foreground: #302b37;
-  --muted-foreground: #6f6877;
-  --danger: #9d3150;
-  --danger-surface: #fbf2f5;
-  --focus-ring: rgb(118 89 155 / 52%);
-  /* shadcn-compatible semantic aliases for shared primitives. */
-  --background: #f8f7fa;
-  --card: #ffffff;
-  --card-foreground: #302b37;
-  --popover: #ffffff;
-  --popover-foreground: #302b37;
-  --secondary-foreground: #302b37;
-  --muted: #f3f0f7;
-  --muted-foreground: #6f6877;
-  --accent: #e5dcf2;
-  --accent-foreground: #302b37;
-  --destructive: #9d3150;
-  --ring: #76599b;
-  --input: #cfc5da;
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 10px;
-  --radius: 8px;
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 20px;
-  --space-6: 24px;
-  --space-8: 32px;
-  /* Legacy aliases keep existing component styles on semantic tokens. */
-  --ink: var(--foreground);
-  --muted-ink: var(--muted-foreground);
-  --violet: var(--primary);
-  --lavender: var(--secondary);
-  --lavender-pale: #f3f0f7;
-  --warm-white: var(--surface);
-  --line: var(--border);
-  --line-strong: var(--border-strong);
+@font-face {
+  font-family: "Fraunces";
+  src: url("../design-system/bookbinding-tools/fonts/fraunces.ttf")
+    format("truetype");
+  font-weight: 100 900;
+  font-display: swap;
 }
 
-* { box-sizing: border-box; }
-html { min-width: 320px; background: var(--background); }
-body { min-width: 320px; min-height: 100svh; margin: 0; background: var(--background); color: var(--foreground); }
-button, input, select { font: inherit; }
-button, select, input { accent-color: var(--primary); }
-button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
-.skip-link { position: fixed; z-index: 10; top: 0; left: 20px; clip-path: inset(50%); padding: 9px 12px; color: var(--primary-foreground); background: var(--primary); border-radius: 0 0 var(--radius-sm) var(--radius-sm); text-decoration: none; }
-.skip-link:focus { clip-path: none; }
+@font-face {
+  font-family: "Inter";
+  src: url("../design-system/bookbinding-tools/fonts/inter.ttf")
+    format("truetype");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* shadcn roles refer to the shared design tokens. */
+:root {
+  --background: var(--color-background);
+  --foreground: var(--color-foreground);
+  --card: var(--color-surface);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: var(--color-primary);
+  --primary-foreground: var(--color-primary-foreground);
+  --secondary: var(--color-secondary);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--color-muted);
+  --muted-foreground: var(--color-muted-foreground);
+  --accent: var(--secondary);
+  --accent-foreground: var(--foreground);
+  --border: var(--color-border);
+  --input: var(--color-input);
+  --ring: var(--color-ring);
+  --destructive: var(--color-destructive);
+  --radius: var(--radius-control);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --font-sans: var(--font-body);
+  --font-serif: var(--font-editorial);
+  --radius-sm: var(--radius-control);
+  --radius-md: var(--radius-control);
+  --radius-lg: var(--radius-control);
+  --radius-xl: var(--radius-panel);
+}
+
+body {
+  min-height: 100svh;
+  color: var(--foreground);
+  background: var(--background);
+  font: var(--weight-regular) var(--text-body)/var(--leading-body)
+    var(--font-body);
+}
+
+h1,
+h2 {
+  font-family: var(--font-editorial);
+  font-weight: var(--weight-regular);
+}
+
+h1 {
+  font-size: var(--text-title);
+  line-height: var(--leading-title);
+  letter-spacing: var(--tracking-title);
+}
+
+h2 {
+  font-size: var(--text-section);
+  line-height: var(--leading-heading);
+}
+
+:is(a, button, input, select):focus-visible {
+  outline: var(--border-focus-width) solid var(--ring);
+  outline-offset: var(--border-focus-offset);
+}
+
+.field-control {
+  min-height: var(--layout-control-min);
+  min-width: 0;
+  max-width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--input);
+  border-radius: var(--radius-control);
+  background: var(--card);
+  color: var(--foreground);
+  font-weight: var(--weight-regular);
+  font-variant-numeric: tabular-nums;
+}
+
+.field-control[aria-invalid="true"] {
+  border-color: var(--destructive);
+}
+
+.work-panel {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--card);
+}
+
+.work-panel > [data-slot="button"] {
+  justify-self: start;
+}
+
+.notice {
+  padding: var(--space-3);
+  border-inline-start: var(--border-width) solid currentColor;
+  font-size: var(--text-label);
+}
+
+.notice[role="alert"] {
+  color: var(--destructive);
+  background: var(--color-destructive-surface);
+}
+
+/* CSS custom properties cannot be used in native media query conditions. */
+@media (min-width: 48rem) {
+  .work-panel {
+    padding: var(--space-6);
+  }
+}

@@ -19,9 +19,13 @@ async function loadFixture(page: Page) {
   ).toBeVisible();
 }
 
-async function exportBytes(page: Page, name: string) {
+async function exportBytes(
+  page: Page,
+  output: "edit" | "split" | "print" = "print",
+) {
   const received = page.waitForEvent("download");
-  await page.getByRole("button", { name }).click();
+  const names = { edit: "Bearbeitete PDF speichern", split: "Halbierte PDF speichern", print: "Signaturen als PDF speichern" };
+  await page.getByRole("button", { name: names[output] }).click();
   return new Uint8Array(await readFile(await (await received).path()));
 }
 
@@ -80,7 +84,7 @@ test("imposes all eight numbered pages in their expected slots", async ({
     fullPage: true,
   });
   await expect(page.getByLabel("Druckformat")).toHaveCount(0);
-  const imposed = await exportBytes(page, "Signaturen als PDF speichern");
+  const imposed = await exportBytes(page);
   const document = await PDFDocument.load(imposed);
   expect(document.getPageCount()).toBe(4);
   for (const sheet of document.getPages()) {
@@ -110,7 +114,7 @@ test("imposes all eight numbered pages in their expected slots", async ({
   await page.getByLabel("Max. Seiten je Signatur").fill("4");
   await page.getByLabel("Leerseiten am Anfang").fill("1");
   const shorterSignatures = await PDFDocument.load(
-    await exportBytes(page, "Signaturen als PDF speichern"),
+    await exportBytes(page),
   );
   expect(shorterSignatures.getPageCount()).toBe(6);
   expect(shorterSignatures.getPage(0).getSize()).toEqual({
@@ -142,7 +146,7 @@ test("edits a PDF with the keyboard and preserves original boxes", async ({
     path: testInfo.outputPath("mobile.png"),
     fullPage: true,
   });
-  const bytes = await exportBytes(page, "Bearbeitete PDF speichern");
+  const bytes = await exportBytes(page, "edit");
   const edited = await PDFDocument.load(bytes);
   expect(edited.getPage(1).getRotation().angle).toBe(180);
   expect(edited.getPage(1).getCropBox()).toEqual({
@@ -218,7 +222,7 @@ test("imports and imposes a document beyond the previous 500-page limit", async 
     501,
   );
   const imposed = await PDFDocument.load(
-    await exportBytes(page, "Signaturen als PDF speichern"),
+    await exportBytes(page),
   );
   expect(imposed.getPageCount()).toBe(252);
 });
