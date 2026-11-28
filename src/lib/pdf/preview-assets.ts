@@ -13,10 +13,10 @@ const folders: Record<string, string> = {
 export class LocalPdfAssets {
   async fetch({ kind, filename }: { kind: string; filename: string }) {
     const url = assets[`/node_modules/pdfjs-dist/${folders[kind]}/${filename}`];
-    if (!url) throw new Error("Unbekannte PDF-Vorschauressource.");
+    if (!url) throw new Error("Unknown PDF.js asset");
     const response = await fetch(url);
     if (!response.ok)
-      throw new Error("PDF-Vorschauressource konnte nicht geladen werden.");
+      throw new Error("PDF.js asset fetch failed");
     return new Uint8Array(await response.arrayBuffer());
   }
 }

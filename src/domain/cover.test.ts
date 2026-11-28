@@ -1,44 +1,53 @@
-import { describe, expect, it } from "vitest";
+import { expect, it } from "vitest";
 import { calculateCover, type CoverInput } from "./cover";
 
-const sample: CoverInput = {
+const suit: CoverInput = {
   blockWidth: 148,
   blockHeight: 210,
-  blockSpine: 18,
-  boardThickness: 2,
-  boardWidth: 150,
+  square: 3,
+  desiredHinge: 3,
   spineWidth: 18,
-  squareTop: 3,
-  squareBottom: 4,
-  squareFore: 3,
-  hingeLeft: 6,
-  hingeRight: 7,
-  turnLeft: 15,
-  turnRight: 20,
-  turnTop: 16,
-  turnBottom: 18,
+  spineThickness: 1,
+  coverThickness: 2,
 };
-describe("cover geometry", () => {
-  it("calculates an independently summed asymmetric case", () => {
-    const result = calculateCover(sample);
-    expect(result.board).toEqual({ width: 150, height: 217 });
-    expect(result.cloth).toEqual({ width: 366, height: 251 });
-    expect(result.positions).toEqual({
-      left: 15,
-      spine: 171,
-      right: 196,
-      top: 16,
-    });
+
+it("matches Thomas's example relationship when square and hinge clearance agree", () => {
+  expect(calculateCover(suit)).toEqual({
+    width: 146,
+    height: 216,
+    spineDistance: 6,
+    spineWidth: 18,
   });
-  it.each([NaN, Infinity, -1, 0])("rejects invalid block width %s", (value) =>
-    expect(() => calculateCover({ ...sample, blockWidth: value })).toThrow(),
-  );
-  it("rejects too-small hinges and turn-ins", () => {
-    expect(() => calculateCover({ ...sample, hingeLeft: 1 })).toThrow();
-    expect(() => calculateCover({ ...sample, turnTop: 1 })).toThrow();
+});
+it("exchanges deck width for additional hinge clearance", () => {
+  expect(
+    calculateCover({
+      ...suit,
+      square: 4,
+      desiredHinge: 5.5,
+      spineThickness: 1.5,
+      coverThickness: 3,
+    }),
+  ).toEqual({ width: 143.5, height: 218, spineDistance: 10, spineWidth: 18 });
+});
+it("allows zero overhang and zero additional hinge clearance", () => {
+  expect(calculateCover({ ...suit, square: 0, desiredHinge: 0 })).toEqual({
+    width: 146,
+    height: 210,
+    spineDistance: 3,
+    spineWidth: 18,
   });
-  it("rejects missing values and a spine narrower than the block", () => {
-    expect(() => calculateCover({} as CoverInput)).toThrow();
-    expect(() => calculateCover({ ...sample, spineWidth: 17 })).toThrow();
-  });
+});
+it.each([NaN, Infinity, -1, 0])(
+  "rejects invalid block width %s",
+  (blockWidth) => {
+    expect(() => calculateCover({ ...suit, blockWidth })).toThrow();
+  },
+);
+it("rejects missing values and impossible geometry", () => {
+  expect(() => calculateCover({} as CoverInput)).toThrow();
+  expect(() => calculateCover({ ...suit, desiredHinge: 146 })).toThrow();
+  expect(() => calculateCover({ ...suit, coverThickness: 0 })).toThrow();
+  expect(() => calculateCover({ ...suit, spineThickness: 210 })).toThrow();
+  expect(() => calculateCover({ ...suit, spineWidth: 0 })).toThrow();
 });

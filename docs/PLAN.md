@@ -1,7 +1,7 @@
 # Implementation plan
 
 - PDF Studio: import and edit one local PDF, render only visible previews, and export edited pages in a worker.
-- Plan folio faces from logical pages, fit mixed page sizes in landscape A4, A3 or custom sheets, and use the same placement plan for preview and export.
+- Plan folio faces from logical pages and derive a common sheet size from the visible source pages. Preview and export use the same placements, with no added vertical padding.
 - Verify with synthetic numbered pages, edge counts, unsupported inputs, and reopened exports. Physical duplex and folding remain a separate check.
 
 - [ ] Implement square-backed case layout using measured board width, explicit allowances and verified flat-layout arithmetic; keep final fit subject to physical trial.
@@ -22,3 +22,5 @@
 Open decisions: supported binding methods, formula provenance, PDF size limits, advanced layout scope, hosting and project license.
 
 - Split the current PDF by the midpoint of each visible page, in left-then-right order. Verify all quarter turns in the geometry tests and render the reopened export with cropped, rotated and blank synthetic sheets.
+- Simplify the cover calculator to six inputs and three shared planning measurements. Verify the straight-back model with manual examples, invalid inputs, an exported list, and responsive screenshots.
+- Localize both tools and the app shell via German and English JSON dictionaries. Keep language choice local, and verify live switching, localized errors, and the cover download.

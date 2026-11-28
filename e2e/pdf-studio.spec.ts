@@ -79,14 +79,15 @@ test("imposes all eight numbered pages in their expected slots", async ({
     path: testInfo.outputPath("tablet.png"),
     fullPage: true,
   });
-  const a4 = await exportBytes(page, "Signaturen als PDF speichern");
-  const document = await PDFDocument.load(a4);
+  await expect(page.getByLabel("Druckformat")).toHaveCount(0);
+  const imposed = await exportBytes(page, "Signaturen als PDF speichern");
+  const document = await PDFDocument.load(imposed);
   expect(document.getPageCount()).toBe(4);
   for (const sheet of document.getPages()) {
-    expect(sheet.getWidth()).toBeCloseTo(841.89, 2);
-    expect(sheet.getHeight()).toBeCloseTo(595.28, 2);
+    // The rotated crop is 240 × 160, scaled to the 260-point height.
+    expect(sheet.getSize()).toEqual({ width: 780, height: 260 });
   }
-  const faces = await readPages(a4);
+  const faces = await readPages(imposed);
   expect(faces.map((face) => face.map((item) => item.text))).toEqual([
     ["PAGE-8", "PAGE-1"],
     ["PAGE-2", "PAGE-7"],
@@ -94,9 +95,11 @@ test("imposes all eight numbered pages in their expected slots", async ({
     ["PAGE-4", "PAGE-5"],
   ]);
   for (const [left, right] of faces) {
-    expect(left.matrix[4]).toBeLessThan(420.945);
-    expect(right.matrix[4]).toBeGreaterThan(420.945);
+    expect(left.matrix[4]).toBeLessThan(390);
+    expect(right.matrix[4]).toBeGreaterThan(390);
   }
+  expect(faces[0][0].matrix[5]).toBeCloseTo(145);
+  expect(faces[0][1].matrix[5]).toBeCloseTo(214.5);
   expect(faces[0][1].matrix[1]).toBeLessThan(0); // source /Rotate 90 retained in the imposed content
 
   await page.getByLabel("Max. Seiten je Signatur").fill("6");
@@ -106,21 +109,13 @@ test("imposes all eight numbered pages in their expected slots", async ({
   ).toBeDisabled();
   await page.getByLabel("Max. Seiten je Signatur").fill("4");
   await page.getByLabel("Leerseiten am Anfang").fill("1");
-  await page.getByLabel("Druckformat").selectOption("A3");
-  const a3 = await PDFDocument.load(
+  const shorterSignatures = await PDFDocument.load(
     await exportBytes(page, "Signaturen als PDF speichern"),
   );
-  expect(a3.getPageCount()).toBe(6);
-  expect(a3.getPage(0).getWidth()).toBeCloseTo(1190.55, 2);
-  await page.getByLabel("Druckformat").selectOption("Benutzerdefiniert");
-  await page.getByLabel("Breite (mm)").fill("300");
-  await page.getByLabel("Höhe (mm)").fill("200");
-  const custom = await PDFDocument.load(
-    await exportBytes(page, "Signaturen als PDF speichern"),
-  );
-  expect(custom.getPage(0).getSize()).toEqual({
-    width: (300 * 72) / 25.4,
-    height: (200 * 72) / 25.4,
+  expect(shorterSignatures.getPageCount()).toBe(6);
+  expect(shorterSignatures.getPage(0).getSize()).toEqual({
+    width: 780,
+    height: 260,
   });
   expect(errors).toEqual([]);
 });
@@ -202,4 +197,55 @@ test("rejects malformed and annotated PDFs and allows a subsequent import", asyn
   await expect(
     page.getByRole("heading", { name: "Seiten bearbeiten" }),
   ).toHaveCount(0);
+});
+
+test("imports and imposes a document beyond the previous 500-page limit", async ({
+  page,
+}) => {
+  const source = await PDFDocument.create();
+  for (let i = 0; i < 501; i++) source.addPage([200, 300]);
+  await page.goto("/booklet");
+  await expect(
+    page.getByRole("button", { name: "PDF auswählen" }),
+  ).toBeVisible();
+  await expect(page.getByText(/500 MiB|2\.000 Seiten/)).toHaveCount(0);
+  await page.locator("#pdf-file").setInputFiles({
+    name: "501-pages.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from(await source.save()),
+  });
+  await expect(page.getByLabel("Logische Seite").locator("option")).toHaveCount(
+    501,
+  );
+  const imposed = await PDFDocument.load(
+    await exportBytes(page, "Signaturen als PDF speichern"),
+  );
+  expect(imposed.getPageCount()).toBe(252);
+});
+
+test("shows only the exceeded import limit", async ({ page }) => {
+  await page.goto("/booklet");
+  const input = page.locator("#pdf-file");
+  await input.evaluate((picker) => {
+    const file = new File([], "too-large.pdf", { type: "application/pdf" });
+    Object.defineProperty(file, "size", { value: 500 * 1024 * 1024 + 1 });
+    Object.defineProperty(picker, "files", {
+      configurable: true,
+      value: [file],
+    });
+    picker.dispatchEvent(new Event("change", { bubbles: true }));
+    Reflect.deleteProperty(picker, "files");
+  });
+  await expect(page.getByRole("alert")).toContainText("500 MiB");
+  await expect(page.getByText(/2\.000 Seiten/)).toHaveCount(0);
+
+  const source = await PDFDocument.create();
+  for (let i = 0; i < 2001; i++) source.addPage([200, 300]);
+  await input.setInputFiles({
+    name: "too-many-pages.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from(await source.save()),
+  });
+  await expect(page.getByRole("alert")).toContainText("2.000 Seiten");
+  await expect(page.getByText(/500 MiB/)).toHaveCount(0);
 });

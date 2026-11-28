@@ -1,3 +1,4 @@
+import { StudioError } from "../../domain/studio-error";
 import {
   PDFDocument,
   PDFName,
@@ -13,6 +14,7 @@ import {
   type Size,
   type planFolio,
 } from "../../domain/folio";
+import { maxPdfPages } from "./limits";
 
 export type SourcePage = Size & {
   left: number;
@@ -37,7 +39,7 @@ function pageInfo(page: PDFPage): SourcePage {
     (page.node.lookupMaybe(PDFName.of("UserUnit"), PDFNumber)?.asNumber() ??
       1) !== 1
   ) {
-    throw new Error("Nicht unterstützte Seitengröße, Seitenbox oder Drehung.");
+    throw new StudioError("pdfGeometry");
   }
   return { left, bottom, width, height, rotation: quarterTurn(angle) };
 }
@@ -50,22 +52,19 @@ export async function openSource(bytes: ArrayBuffer) {
       updateMetadata: false,
     });
   } catch {
-    throw new Error(
-      "Die PDF ist beschädigt, verschlüsselt oder kann nicht gelesen werden.",
-    );
+    throw new StudioError("pdfUnreadable");
   }
   const pages = document.getPages();
-  if (!pages.length || pages.length > 500)
-    throw new Error("PDFs müssen 1–500 Seiten enthalten.");
+  if (!pages.length) throw new StudioError("pdfEmpty");
+  if (pages.length > maxPdfPages)
+    throw new StudioError("pdfPages", { limit: maxPdfPages });
   if (
     ["AcroForm", "OCProperties"].some((key) =>
       document.catalog.has(PDFName.of(key)),
     ) ||
     pages.some((page) => (page.node.Annots()?.size() ?? 0) > 0)
   ) {
-    throw new Error(
-      "PDFs mit Formularen, Ebenen, Links oder anderen Anmerkungen werden nicht unterstützt.",
-    );
+    throw new StudioError("pdfFeatures");
   }
   return { document, info: pages.map(pageInfo) };
 }
@@ -113,9 +112,7 @@ export async function exportPdf(
         const original = sourcePages[page.index];
         if (!original.node.Contents()) continue;
         if (original.node.has(PDFName.of("Group")))
-          throw new Error(
-            "Folio-Export dieser PDF mit Seitentransparenzgruppen wird nicht unterstützt. Der Seitenexport bleibt verfügbar.",
-          );
+          throw new StudioError("pdfFolioTransparency");
         const box = info[page.index];
         const graphic =
           embedded.get(page.index) ??

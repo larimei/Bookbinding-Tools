@@ -147,6 +147,9 @@
 .pdf-placement .pdf-image span {
   font-size: 0.75rem;
 }
+.pdf-placement canvas {
+  object-fit: fill;
+}
 .pdf-panel .provisional-notice {
   margin: 0.75rem 0;
 }

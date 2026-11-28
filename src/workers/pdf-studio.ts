@@ -6,6 +6,7 @@ import {
 } from "../lib/pdf/studio";
 import type { LogicalPage } from "../domain/folio";
 import { exportSplitSheets } from "../lib/pdf/split-export";
+import { toIssue, type StudioIssue } from "../domain/studio-error";
 
 export type StudioRequest =
   | { file: File }
@@ -14,7 +15,7 @@ export type StudioRequest =
 export type StudioResponse =
   | { info: SourcePage[] }
   | { bytes: Uint8Array<ArrayBuffer> }
-  | { error: string };
+  | { error: StudioIssue };
 let source: Awaited<ReturnType<typeof openSource>> | undefined;
 const worker = self as unknown as {
   postMessage(value: StudioResponse, transfer?: Transferable[]): void;
@@ -33,11 +34,6 @@ self.onmessage = async ({ data }: MessageEvent<StudioRequest>) => {
       worker.postMessage({ bytes }, [bytes.buffer]);
     }
   } catch (error) {
-    worker.postMessage({
-      error:
-        error instanceof Error
-          ? error.message
-          : "PDF konnte nicht verarbeitet werden.",
-    });
+    worker.postMessage({ error: toIssue(error, "pdfFailed") });
   }
 };

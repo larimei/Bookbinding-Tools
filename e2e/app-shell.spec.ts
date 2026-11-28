@@ -1,42 +1,83 @@
 import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 
-test("calculates a case and rejects an invalid hinge", async ({ page }) => {
+test("shows the full case geometry and exports the three planning measurements", async ({
+  page,
+}) => {
   await page.goto("/cover-calculator");
 
   await expect(
     page.getByRole("heading", { name: "Maße für deine Buchdecke" }),
   ).toBeVisible();
-  await expect(page.getByText("362 × 246 mm")).toBeVisible();
+  await expect(page.getByRole("spinbutton")).toHaveCount(7);
+  await expect(page.getByText("146 mm", { exact: true }).first()).toBeVisible();
+  const diagram = page.getByRole("img", {
+    name: /Vorderdeckel, Rücken und Rückdeckel.*Cover Width 146 mm.*Cover Height 216 mm.*Distance from the Spine 6 mm.*Square \(overhang\) 3 mm.*Spine Width 18 mm/,
+  });
+  await expect(diagram).toBeVisible();
+  for (const label of ["Back cover", "Spine", "Front cover", "Square 3 mm"]) {
+    await expect(diagram.getByText(label, { exact: true })).toBeVisible();
+  }
+  const spineWidth = page.getByRole("spinbutton", { name: "Spine Width" });
+  await spineWidth.fill("36");
+  const widerDiagram = page.getByRole("img", {
+    name: /Cover Width 146 mm.*Spine Width 36 mm/,
+  });
+  await expect(widerDiagram).toBeVisible();
+  const drawnSpine = Number(
+    await widerDiagram.locator("rect.spine").getAttribute("width"),
+  );
+  const drawnCover = Number(
+    await widerDiagram.locator("rect.board").first().getAttribute("width"),
+  );
+  expect(drawnSpine / drawnCover).toBeCloseTo(36 / 146, 8);
+  const square = page.getByRole("spinbutton", { name: "Square (overhang)" });
+  await square.fill("4");
   await expect(
-    page.getByRole("img", { name: /Bezug 362 mal 246/ }),
+    page.getByRole("img", {
+      name: /Cover Width 147 mm.*Cover Height 218 mm.*Square \(overhang\) 4 mm/,
+    }),
+  ).toBeVisible();
+  await square.fill("3");
+  await page.getByLabel("Desired Hinge").fill("5");
+  await expect(
+    page.getByRole("img", {
+      name: /Cover Width 144 mm.*Cover Height 216 mm.*Distance from the Spine 8 mm/,
+    }),
   ).toBeVisible();
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Liste herunterladen" }).click();
   const download = await downloadPromise;
   const path = await download.path();
   expect(await readFile(path, "utf8")).toContain(
-    "Bezugsmaterial: 362 × 246 mm",
+    "Cover Width: 144 mm\r\nCover Height: 216 mm\r\nDistance from the Spine: 8 mm",
   );
-  await page.getByLabel("Gelenk links").fill("1");
+  await page.getByLabel("Cover Board Thickness").fill("0");
   await expect(page.getByRole("alert")).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Liste herunterladen" }),
   ).toBeDisabled();
 });
 
-test("keeps the cover workspace within the mobile viewport", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 375, height: 900 });
-  await page.goto("/cover-calculator");
+for (const width of [375, 768, 1440]) {
+  test(`keeps the cover workspace within the ${width}px viewport`, async ({
+    page,
+  }, testInfo) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/cover-calculator");
 
-  expect(
-    await page
-      .locator("body")
-      .evaluate((body) => body.scrollWidth <= window.innerWidth),
-  ).toBe(true);
-  await expect(
-    page.getByRole("button", { name: "Navigation öffnen" }),
-  ).toBeVisible();
-});
+    expect(
+      await page
+        .locator("body")
+        .evaluate((body) => body.scrollWidth <= window.innerWidth),
+    ).toBe(true);
+    if (width === 375)
+      await expect(
+        page.getByRole("button", { name: "Navigation öffnen" }),
+      ).toBeVisible();
+    await page.screenshot({
+      path: testInfo.outputPath(`cover-${width}.png`),
+      fullPage: true,
+    });
+  });
+}

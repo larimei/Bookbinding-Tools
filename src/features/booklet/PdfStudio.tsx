@@ -12,17 +12,27 @@ import {
   fitPage,
   planFolio,
   quarterTurn,
-  sheetSize,
+  sourceSheetSize,
   type LogicalPage,
 } from "../../domain/folio";
 import type { PrintPlan, SourcePage } from "../../lib/pdf/studio";
+import { maxPdfBytes, maxPdfMiB } from "../../lib/pdf/limits";
 import { LocalPdfAssets } from "../../lib/pdf/preview-assets";
 import type { StudioRequest, StudioResponse } from "../../workers/pdf-studio";
+import {
+  StudioError,
+  toIssue,
+  type StudioIssue,
+} from "../../domain/studio-error";
+import { interpolate, useLanguage } from "../../i18n/language";
 import "./studio.css";
 
 GlobalWorkerOptions.workerSrc = workerUrl;
-const label = (page: LogicalPage) =>
-  page.kind === "blank" ? "Leerseite" : `Originalseite ${page.index + 1}`;
+type PdfMessages = ReturnType<typeof useLanguage>["t"]["pdf"];
+const pageLabel = (page: LogicalPage, messages: PdfMessages) =>
+  page.kind === "blank"
+    ? messages.blank
+    : interpolate(messages.page, { number: page.index + 1 });
 
 function PageImage({
   document,
@@ -31,6 +41,7 @@ function PageImage({
   document: PDFDocumentProxy;
   page: LogicalPage;
 }) {
+  const { t } = useLanguage();
   const container = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -70,12 +81,12 @@ function PageImage({
       className="pdf-image"
       ref={container}
       role="img"
-      aria-label={label(page)}
+      aria-label={pageLabel(page, t.pdf)}
     >
       {failed ? (
-        <span>Vorschau konnte nicht gerendert werden.</span>
+        <span>{t.pdf.previewFailed}</span>
       ) : page.kind === "blank" ? (
-        <span>Leerseite</span>
+        <span>{t.pdf.blank}</span>
       ) : null}
     </div>
   );
@@ -93,16 +104,14 @@ function download(bytes: Uint8Array<ArrayBuffer>, name: string) {
 }
 
 function Workspace({ file }: { file: File }) {
+  const { t, errorText } = useLanguage();
   const job = useRef<Worker | null>(null);
   const [document, setDocument] = useState<PDFDocumentProxy>();
   const [info, setInfo] = useState<SourcePage[]>([]);
   const [pages, setPages] = useState<LogicalPage[]>([]);
   const [selected, setSelected] = useState(0);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<StudioIssue>();
   const [busy, setBusy] = useState(false);
-  const [format, setFormat] = useState("A4");
-  const [width, setWidth] = useState("297");
-  const [height, setHeight] = useState("210");
   const [maximum, setMaximum] = useState("8");
   const [leading, setLeading] = useState("0");
   const [faceIndex, setFaceIndex] = useState(0);
@@ -143,9 +152,7 @@ function Workspace({ file }: { file: File }) {
           .then((pdf) => {
             if (!active || !pdf) return;
             if (pdf.numPages !== data.info.length)
-              throw new Error(
-                "Die PDF-Leser melden unterschiedliche Seitenzahlen.",
-              );
+              throw new StudioError("pdfPreview");
             setInfo(data.info);
             setPages(
               data.info.map((_, index) => ({
@@ -157,13 +164,12 @@ function Workspace({ file }: { file: File }) {
             setDocument(pdf);
           })
           .catch(() => {
-            if (active)
-              setError("Die PDF-Vorschau konnte nicht geöffnet werden.");
+            if (active) setError({ code: "pdfPreview" });
           });
       }
     };
     worker.onerror = () => {
-      setError("Die lokale PDF-Verarbeitung wurde unterbrochen.");
+      setError({ code: "pdfInterrupted" });
       setBusy(false);
     };
     worker.postMessage({ file } satisfies StudioRequest);
@@ -200,37 +206,32 @@ function Workspace({ file }: { file: File }) {
   function save(exportType: "edit" | "split" | PrintPlan) {
     const suffix =
       exportType === "edit"
-        ? "bearbeitet"
+        ? t.pdf.editSuffix
         : exportType === "split"
-          ? "halbiert"
-          : "signaturen";
+          ? t.pdf.splitSuffix
+          : t.pdf.printSuffix;
     const request: StudioRequest =
       exportType === "split"
         ? { pages, split: true }
         : { pages, print: exportType === "edit" ? undefined : exportType };
-    setError("");
+    setError(undefined);
     setBusy(true);
     filename.current = `${file.name.replace(/\.pdf$/i, "")}-${suffix}.pdf`;
     job.current?.postMessage(request);
   }
 
   let plan: PrintPlan | undefined;
-  let settingError = "";
+  let settingError: StudioIssue | undefined;
   if (document) {
     try {
       if (!maximum || leading === "")
-        throw new Error("Signaturgröße und Startleerseiten eingeben.");
+        throw new StudioError("signatureRequired");
       plan = {
-        size:
-          format === "A4"
-            ? sheetSize(297, 210)
-            : format === "A3"
-              ? sheetSize(420, 297)
-              : sheetSize(Number(width), Number(height)),
+        size: sourceSheetSize(pages, info),
         faces: planFolio(pages, Number(maximum), Number(leading)),
       };
     } catch (reason) {
-      settingError = (reason as Error).message;
+      settingError = toIssue(reason, "pdfFailed");
     }
   }
   const visibleIndex = Math.min(faceIndex, (plan?.faces.length ?? 1) - 1);
@@ -240,18 +241,18 @@ function Workspace({ file }: { file: File }) {
     <>
       {error && (
         <p className="provisional-notice" role="alert">
-          {error}
+          {errorText(error)}
         </p>
       )}
       {!document ? (
-        !error && <p role="status">PDF wird geöffnet …</p>
+        !error && <p role="status">{t.pdf.opening}</p>
       ) : (
         <>
           <section className="pdf-panel" aria-labelledby="page-editor">
-            <h2 id="page-editor">Seiten bearbeiten</h2>
+            <h2 id="page-editor">{t.pdf.edit}</h2>
             <div className="pdf-editor">
               <div>
-                <label htmlFor="pdf-page">Logische Seite</label>
+                <label htmlFor="pdf-page">{t.pdf.logical}</label>
                 <select
                   id="pdf-page"
                   size={Math.min(8, Math.max(2, pages.length))}
@@ -260,8 +261,13 @@ function Workspace({ file }: { file: File }) {
                 >
                   {pages.map((page, index) => (
                     <option key={index} value={index}>
-                      {index + 1}. {label(page)}
-                      {page.rotation ? ` · ${page.rotation}°` : ""}
+                      {interpolate(t.pdf.pageOption, {
+                        position: index + 1,
+                        page: pageLabel(page, t.pdf),
+                      })}
+                      {page.rotation
+                        ? interpolate(t.pdf.rotation, { angle: page.rotation })
+                        : ""}
                     </option>
                   ))}
                 </select>
@@ -271,33 +277,33 @@ function Workspace({ file }: { file: File }) {
                     disabled={selected === 0}
                     onClick={() => edit("up")}
                   >
-                    <ArrowUp /> Nach oben
+                    <ArrowUp /> {t.pdf.up}
                   </button>
                   <button
                     type="button"
                     disabled={selected === pages.length - 1}
                     onClick={() => edit("down")}
                   >
-                    <ArrowDown /> Nach unten
+                    <ArrowDown /> {t.pdf.down}
                   </button>
                   <button type="button" onClick={() => edit("rotate")}>
-                    <RotateCw /> 90° drehen
+                    <RotateCw /> {t.pdf.rotate}
                   </button>
                   <button
                     type="button"
                     disabled={pages.length === 1}
                     onClick={() => edit("delete")}
                   >
-                    <Trash2 /> Löschen
+                    <Trash2 /> {t.pdf.delete}
                   </button>
                   <button type="button" onClick={() => edit("insert")}>
-                    Leerseite danach
+                    {t.pdf.insert}
                   </button>
                 </div>
               </div>
               <div className="pdf-page-preview">
                 <PageImage
-                  key={`${label(current)}-${current.rotation}`}
+                  key={`${current.kind === "source" ? current.index : "blank"}-${current.rotation}`}
                   document={document}
                   page={current}
                 />
@@ -309,30 +315,26 @@ function Workspace({ file }: { file: File }) {
               disabled={busy}
               onClick={() => save("edit")}
             >
-              Bearbeitete PDF speichern
+              {t.pdf.saveEdit}
             </button>
           </section>
           <section className="pdf-panel" aria-labelledby="split-sheets">
-            <h2 id="split-sheets">Druckbogen halbieren</h2>
-            <p>
-              Jede Seite wird senkrecht in der Mitte geteilt. Die PDF enthält
-              zuerst die linke, dann die rechte Hälfte jeder Seite. Die aktuelle
-              Reihenfolge und Drehung werden übernommen.
-            </p>
+            <h2 id="split-sheets">{t.pdf.split}</h2>
+            <p>{t.pdf.splitDescription}</p>
             <button
               type="button"
               className="primary-button"
               disabled={busy}
               onClick={() => save("split")}
             >
-              Halbierte PDF speichern
+              {t.pdf.saveSplit}
             </button>
           </section>
           <section className="pdf-panel" aria-labelledby="print-plan">
-            <h2 id="print-plan">Signaturen drucken</h2>
+            <h2 id="print-plan">{t.pdf.print}</h2>
             <div className="pdf-settings">
               <label>
-                Max. Seiten je Signatur
+                {t.pdf.maxSignature}
                 <input
                   type="number"
                   min="4"
@@ -343,7 +345,7 @@ function Workspace({ file }: { file: File }) {
                 />
               </label>
               <label>
-                Leerseiten am Anfang
+                {t.pdf.leading}
                 <input
                   type="number"
                   min="0"
@@ -352,47 +354,16 @@ function Workspace({ file }: { file: File }) {
                   onChange={(event) => setLeading(event.target.value)}
                 />
               </label>
-              <label>
-                Druckformat
-                <select
-                  value={format}
-                  onChange={(event) => setFormat(event.target.value)}
-                >
-                  <option>A4</option>
-                  <option>A3</option>
-                  <option>Benutzerdefiniert</option>
-                </select>
-              </label>
-              {format === "Benutzerdefiniert" && (
-                <>
-                  <label>
-                    Breite (mm)
-                    <input
-                      type="number"
-                      value={width}
-                      onChange={(event) => setWidth(event.target.value)}
-                    />
-                  </label>
-                  <label>
-                    Höhe (mm)
-                    <input
-                      type="number"
-                      value={height}
-                      onChange={(event) => setHeight(event.target.value)}
-                    />
-                  </label>
-                </>
-              )}
             </div>
             {settingError && (
               <p className="provisional-notice" role="alert">
-                {settingError}
+                {errorText(settingError)}
               </p>
             )}
             {plan && face && (
               <>
                 <label className="pdf-face-picker">
-                  Druckfläche
+                  {t.pdf.face}
                   <select
                     value={visibleIndex}
                     onChange={(event) =>
@@ -401,8 +372,11 @@ function Workspace({ file }: { file: File }) {
                   >
                     {plan.faces.map((entry, index) => (
                       <option key={index} value={index}>
-                        Signatur {entry.signature} · Bogen {entry.sheet} ·{" "}
-                        {entry.side === "front" ? "Vorderseite" : "Rückseite"}
+                        {interpolate(t.pdf.faceOption, {
+                          signature: entry.signature,
+                          sheet: entry.sheet,
+                          side: t.pdf[entry.side],
+                        })}
                       </option>
                     ))}
                   </select>
@@ -421,7 +395,7 @@ function Workspace({ file }: { file: File }) {
                           className="pdf-blank"
                           style={{ left: `${slot * 50}%` }}
                         >
-                          Leerseite
+                          {t.pdf.blank}
                         </span>
                       );
                     const source = info[page.index];
@@ -452,26 +426,24 @@ function Workspace({ file }: { file: File }) {
                   })}
                 </div>
                 <p className="pdf-face-label">
-                  Links: {label(face.pages[0])} · Rechts: {label(face.pages[1])}
+                  {interpolate(t.pdf.faceSummary, {
+                    left: pageLabel(face.pages[0], t.pdf),
+                    right: pageLabel(face.pages[1], t.pdf),
+                  })}
                 </p>
               </>
             )}
-            <p>
-              Die PDF enthält Vorder- und Rückseiten im Querformat. Im
-              Druckdialog 100 % und Duplex an der kurzen Kante als Ausgangspunkt
-              wählen. Erst einen nummerierten Bogen drucken, falten und die
-              Ausrichtung prüfen.
-            </p>
+            <p>{t.pdf.printDescription}</p>
             <button
               type="button"
               className="primary-button"
               disabled={busy || !plan}
               onClick={() => plan && save(plan)}
             >
-              Signaturen als PDF speichern
+              {t.pdf.savePrint}
             </button>
           </section>
-          {busy && <p role="status">PDF wird erstellt …</p>}
+          {busy && <p role="status">{t.pdf.saving}</p>}
         </>
       )}
     </>
@@ -479,26 +451,24 @@ function Workspace({ file }: { file: File }) {
 }
 
 export function PdfStudio() {
+  const { t, errorText } = useLanguage();
   const picker = useRef<HTMLInputElement>(null);
   const [source, setSource] = useState<{ file: File; version: number }>();
-  const [error, setError] = useState("");
+  const [error, setError] = useState<StudioIssue>();
   return (
     <div className="tool-page pdf-studio">
       <div className="tool-heading">
-        <h1>PDF-Studio</h1>
-        <p>
-          Seiten bearbeiten und zu druckbaren Folio-Signaturen anordnen. Deine
-          PDF bleibt auf deinem Gerät.
-        </p>
+        <h1>{t.pdf.title}</h1>
+        <p>{t.pdf.intro}</p>
       </div>
       <div className="pdf-panel">
         <button
           className="secondary-button"
           type="button"
-          aria-describedby="pdf-limits"
+          aria-describedby="pdf-import-description"
           onClick={() => picker.current?.click()}
         >
-          PDF auswählen
+          {t.pdf.choose}
         </button>
         <input
           ref={picker}
@@ -510,25 +480,19 @@ export function PdfStudio() {
             const file = event.target.files?.[0];
             event.target.value = "";
             if (!file) return;
-            if (file.size > 50 * 1024 * 1024) {
-              setError("Die PDF darf höchstens 50 MiB groß sein.");
+            if (file.size > maxPdfBytes) {
+              setError({ code: "pdfSize", values: { limit: maxPdfMiB } });
               return;
             }
-            setError("");
+            setError(undefined);
             setSource((previous) => ({
               file,
               version: (previous?.version ?? 0) + 1,
             }));
           }}
         />
-        <p id="pdf-limits">
-          Bis 50 MiB und 500 Seiten. Eine neue Datei ersetzt die aktuelle
-          Bearbeitung.
-        </p>
-        <p>
-          Exporte enthalten die Seiteninhalte. Lesezeichen, Anhänge und
-          Dokument-Tags werden nicht übernommen.
-        </p>
+        <p id="pdf-import-description">{t.pdf.replace}</p>
+        <p>{t.pdf.exportContents}</p>
         {source && (
           <div className="pdf-actions">
             <span>{source.file.name}</span>
@@ -536,14 +500,14 @@ export function PdfStudio() {
               type="button"
               onClick={() => {
                 setSource(undefined);
-                setError("");
+                setError(undefined);
               }}
             >
-              PDF schließen
+              {t.pdf.close}
             </button>
           </div>
         )}
-        {error && <p role="alert">{error}</p>}
+        {error && <p role="alert">{errorText(error)}</p>}
       </div>
       {source && <Workspace key={source.version} file={source.file} />}
     </div>

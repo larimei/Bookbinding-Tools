@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import "./App.css";
+import { useLanguage } from "./i18n/language";
 const PdfStudio = lazy(() =>
   import("./features/booklet/PdfStudio").then(({ PdfStudio }) => ({
     default: PdfStudio,
@@ -19,33 +20,30 @@ const PdfStudio = lazy(() =>
 import { CoverCalculator } from "./features/cover/CoverCalculator";
 
 const navigation = [
-  { to: "/booklet", label: "Broschüre", icon: BookOpen },
-  { to: "/cover-calculator", label: "Buchdecke", icon: Calculator },
-];
+  { to: "/booklet", label: "booklet", icon: BookOpen },
+  { to: "/cover-calculator", label: "cover", icon: Calculator },
+] as const;
 
 function App() {
+  const { t, language, setLanguage } = useLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
   return (
     <div className="app-shell">
       <a className="skip-link" href="#main-content">
-        Zum Inhalt springen
+        {t.app.skip}
       </a>
       <header className="site-header">
-        <Link
-          className="brand"
-          to="/"
-          aria-label="Bookbinder Studio, Startseite"
-        >
+        <Link className="brand" to="/" aria-label={t.app.brandHome}>
           <span className="brand-mark" aria-hidden="true">
             <span />
           </span>
           <span>
-            Bookbinder <em>Studio</em>
+            {t.app.brandName} <em>{t.app.brandStudio}</em>
           </span>
         </Link>
         <nav
           className={menuOpen ? "main-nav is-open" : "main-nav"}
-          aria-label="Hauptnavigation"
+          aria-label={t.app.nav}
         >
           {navigation.map(({ to, label, icon: Icon }) => (
             <NavLink
@@ -57,18 +55,33 @@ function App() {
               onClick={() => setMenuOpen(false)}
             >
               <Icon size={16} aria-hidden="true" />
-              {label}
+              {t.app[label]}
             </NavLink>
           ))}
         </nav>
         <div className="header-actions">
+          <select
+            className="language-select"
+            aria-label={t.app.language}
+            value={language}
+            onChange={(event) =>
+              setLanguage(event.target.value === "en" ? "en" : "de")
+            }
+          >
+            <option value="de" lang="de">
+              {t.app.german}
+            </option>
+            <option value="en" lang="en">
+              {t.app.english}
+            </option>
+          </select>
           <span className="local-badge">
-            <span aria-hidden="true">•</span> Lokal im Browser
+            <span aria-hidden="true">•</span> {t.app.local}
           </span>
           <button
             className="menu-button"
             type="button"
-            aria-label={menuOpen ? "Navigation schließen" : "Navigation öffnen"}
+            aria-label={menuOpen ? t.app.closeMenu : t.app.openMenu}
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen(!menuOpen)}
           >
@@ -85,7 +98,7 @@ function App() {
               <Suspense
                 fallback={
                   <p className="tool-page" role="status">
-                    PDF-Studio wird geladen …
+                    {t.app.loading}
                   </p>
                 }
               >
@@ -101,32 +114,29 @@ function App() {
 }
 
 function Home() {
+  const { t } = useLanguage();
   return (
     <div className="home-page">
       <section className="home-intro">
         <p className="eyebrow">
-          <Sparkles size={15} aria-hidden="true" /> Werkzeuge für sorgfältige
-          Bücher
+          <Sparkles size={15} aria-hidden="true" /> {t.home.eyebrow}
         </p>
         <h1>
-          Vom Bogen bis zur
+          {t.home.titleStart}
           <br />
-          <i>Buchdecke.</i>
+          <i>{t.home.titleEnd}</i>
         </h1>
-        <p className="lede">
-          Eine ruhige Werkbank für die Planung deiner Broschüren und Buchdecken
-          – direkt in deinem Browser.
-        </p>
+        <p className="lede">{t.home.intro}</p>
       </section>
-      <section className="tool-grid" aria-label="Werkzeuge auswählen">
+      <section className="tool-grid" aria-label={t.home.tools}>
         <Link className="tool-card booklet-card" to="/booklet">
           <span className="tool-icon">
             <BookOpen aria-hidden="true" />
           </span>
           <span className="tool-copy">
-            <small>01 / Papier &amp; Falz</small>
-            <strong>Broschüre anlegen</strong>
-            <span>PDF-Seiten ordnen und als Signaturen vorbereiten.</span>
+            <small>{t.home.bookletKicker}</small>
+            <strong>{t.home.bookletTitle}</strong>
+            <span>{t.home.bookletDescription}</span>
           </span>
           <ArrowRight className="arrow" aria-hidden="true" />
           <div className="paper-sample" aria-hidden="true">
@@ -141,9 +151,9 @@ function Home() {
             <Ruler aria-hidden="true" />
           </span>
           <span className="tool-copy">
-            <small>02 / Pappe &amp; Bezug</small>
-            <strong>Buchdecke berechnen</strong>
-            <span>Maße erfassen und eine Zuschnittliste vorbereiten.</span>
+            <small>{t.home.coverKicker}</small>
+            <strong>{t.home.coverTitle}</strong>
+            <span>{t.home.coverDescription}</span>
           </span>
           <ArrowRight className="arrow" aria-hidden="true" />
           <div className="cover-sample" aria-hidden="true">
@@ -156,8 +166,7 @@ function Home() {
       <section className="home-note">
         <Info size={18} aria-hidden="true" />
         <p>
-          <strong>Deine Dateien bleiben bei dir.</strong> Bookbinder Studio
-          arbeitet lokal und speichert nichts automatisch.
+          <strong>{t.home.privateTitle}</strong> {t.home.privateDescription}
         </p>
       </section>
     </div>

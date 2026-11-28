@@ -1,343 +1,328 @@
 import { useState } from "react";
 import { calculateCover, type CoverInput } from "../../domain/cover";
+import { toIssue, type StudioIssue } from "../../domain/studio-error";
+import { interpolate, useLanguage } from "../../i18n/language";
+import "./cover.css";
 
-const fields: {
-  key: keyof CoverInput;
-  label: string;
-  hint: string;
-  initial: string;
-}[] = [
+const fields = [
   {
     key: "blockWidth",
-    label: "Buchblockbreite",
-    hint: "Rücken bis Vorderkante",
     initial: "148",
   },
   {
     key: "blockHeight",
-    label: "Buchblockhöhe",
-    hint: "Kopf bis Fuß",
     initial: "210",
   },
   {
-    key: "blockSpine",
-    label: "Gemessene Rückenbreite",
-    hint: "Fertiger Buchblock, breiteste Stelle",
-    initial: "18",
+    key: "square",
+    initial: "3",
   },
   {
-    key: "boardThickness",
-    label: "Deckelpappenstärke",
-    hint: "Materialstärke",
-    initial: "2",
-  },
-  {
-    key: "boardWidth",
-    label: "Deckelbreite",
-    hint: "Werkstattmaß: nach Anprobe anpassen",
-    initial: "151",
+    key: "desiredHinge",
+    initial: "3",
   },
   {
     key: "spineWidth",
-    label: "Rückeneinlage",
-    hint: "Breite der gemessenen Rückeneinlage",
     initial: "18",
   },
   {
-    key: "squareTop",
-    label: "Überstand oben",
-    hint: "Über den Buchblock hinaus",
-    initial: "3",
+    key: "spineThickness",
+    initial: "1",
   },
   {
-    key: "squareBottom",
-    label: "Überstand unten",
-    hint: "Über den Buchblock hinaus",
-    initial: "3",
+    key: "coverThickness",
+    initial: "2",
   },
-  {
-    key: "squareFore",
-    label: "Gewünschter Überstand vorn",
-    hint: "Bei der Anprobe markieren",
-    initial: "3",
-  },
-  {
-    key: "hingeLeft",
-    label: "Gelenk links",
-    hint: "Abstand zwischen Deckel und Rücken",
-    initial: "6",
-  },
-  {
-    key: "hingeRight",
-    label: "Gelenk rechts",
-    hint: "Abstand zwischen Rücken und Deckel",
-    initial: "6",
-  },
-  {
-    key: "turnLeft",
-    label: "Einschlag links",
-    hint: "Bezugszugabe",
-    initial: "15",
-  },
-  {
-    key: "turnRight",
-    label: "Einschlag rechts",
-    hint: "Bezugszugabe",
-    initial: "15",
-  },
-  {
-    key: "turnTop",
-    label: "Einschlag oben",
-    hint: "Bezugszugabe",
-    initial: "15",
-  },
-  {
-    key: "turnBottom",
-    label: "Einschlag unten",
-    hint: "Bezugszugabe",
-    initial: "15",
-  },
-];
-const format = (n: number) =>
-  new Intl.NumberFormat("de-DE", { maximumFractionDigits: 2 }).format(n);
+] as const satisfies ReadonlyArray<{
+  key: keyof CoverInput;
+  initial: string;
+}>;
+
+const results = ["width", "height", "spineDistance"] as const;
+type Geometry = ReturnType<typeof calculateCover>;
+
+function BoardDiagram({
+  geometry,
+  square,
+  format,
+}: {
+  geometry: Geometry;
+  square: number;
+  format: (value: number) => string;
+}) {
+  const { t } = useLanguage();
+  const { width, height, spineDistance, spineWidth } = geometry;
+  const center = 300;
+  const scale = Math.min(
+    478 / (2 * (width + spineDistance) + spineWidth),
+    200 / height,
+  );
+  const drawnSpineWidth = spineWidth * scale;
+  const spineLeft = center - drawnSpineWidth / 2;
+  const spineRight = center + drawnSpineWidth / 2;
+  const boardWidth = width * scale;
+  const boardHeight = height * scale;
+  const gap = spineDistance * scale;
+  const overhang = square * scale;
+  const innerLeft = spineLeft - gap;
+  const outerLeft = innerLeft - boardWidth;
+  const innerRight = spineRight + gap;
+  const outerRight = innerRight + boardWidth;
+  const top = 58 + (200 - boardHeight) / 2;
+  const bottom = top + boardHeight;
+  const midY = (top + bottom) / 2;
+  const widthY = top - 15;
+  const gapY = bottom + 16;
+  const rightGapMid = (spineRight + innerRight) / 2;
+  // Project the block edge at the head, tail and fore edge onto each cover.
+  const leftBlockEdge = outerLeft + overhang;
+  const rightBlockEdge = outerRight - overhang;
+  const blockTop = top + overhang;
+  const blockBottom = bottom - overhang;
+  const overhangLabelY = gapY + 35;
+  const diagramLeft = Math.max(0, outerLeft - 72);
+  const diagramRight = outerRight + 45;
+  return (
+    <svg
+      className="cover-board-diagram"
+      viewBox={`${diagramLeft} 0 ${diagramRight - diagramLeft} 325`}
+      role="img"
+      aria-label={interpolate(t.cover.diagram, {
+        width: format(width),
+        height: format(height),
+        distance: format(spineDistance),
+        square: format(square),
+        spine: format(spineWidth),
+      })}
+    >
+      <rect
+        className="board"
+        x={outerLeft}
+        y={top}
+        width={boardWidth}
+        height={boardHeight}
+      />
+      <rect
+        className="spine"
+        x={spineLeft}
+        y={top}
+        width={drawnSpineWidth}
+        height={boardHeight}
+      />
+      <rect
+        className="board"
+        x={innerRight}
+        y={top}
+        width={boardWidth}
+        height={boardHeight}
+      />
+      <path
+        className="cover-block-guide"
+        d={`M${innerLeft} ${blockTop}H${leftBlockEdge}V${blockBottom}H${innerLeft}
+        M${innerRight} ${blockTop}H${rightBlockEdge}V${blockBottom}H${innerRight}`}
+      />
+      <g className="cover-board-caption">
+        {boardWidth >= 85 && boardHeight >= 25 && (
+          <>
+            <text x={(outerLeft + innerLeft) / 2} y={midY + 4} lang="en">
+              {t.cover.backCover}
+            </text>
+            <text x={(innerRight + outerRight) / 2} y={midY + 4} lang="en">
+              {t.cover.frontCover}
+            </text>
+          </>
+        )}
+        <text x={center} y={top - 42} lang="en">
+          {t.cover.spine}
+        </text>
+      </g>
+      <g className="dimension">
+        <path
+          d={`M${spineLeft} ${widthY}H${spineRight}m0 -4v8M${spineLeft} ${widthY - 4}v8`}
+        />
+        <text x={center} y={widthY - 7}>
+          {format(spineWidth)}
+        </text>
+        <path
+          d={`M${innerRight} ${widthY}H${outerRight}m0 -4v8M${innerRight} ${widthY - 4}v8`}
+        />
+        <text x={(innerRight + outerRight) / 2} y={widthY - 7}>
+          {format(width)}
+        </text>
+        <path
+          d={`M${outerRight + 12} ${top}V${bottom}m-4 0h8M${outerRight + 8} ${top}h8`}
+        />
+        <text
+          x={outerRight + 24}
+          y={midY}
+          transform={`rotate(90 ${outerRight + 24} ${midY})`}
+        >
+          {format(height)}
+        </text>
+        <path
+          d={`M${innerLeft} ${gapY}H${spineLeft}m0 -4v8M${innerLeft} ${gapY - 4}v8
+          M${spineRight} ${gapY}H${innerRight}m0 -4v8M${spineRight} ${gapY - 4}v8`}
+        />
+        <path d={`M${rightGapMid} ${gapY + 5}l16 12`} />
+        <text x={rightGapMid + 28} y={gapY + 32}>
+          {format(spineDistance)}
+        </text>
+        <path
+          d={`M${outerLeft} ${bottom + 7}H${leftBlockEdge}m0 -4v8M${outerLeft} ${bottom + 3}v8
+          M${(outerLeft + leftBlockEdge) / 2} ${bottom + 11}L${Math.max(100, outerLeft)} ${overhangLabelY - 14}`}
+        />
+        <text x={Math.max(100, outerLeft)} y={overhangLabelY} lang="en">
+          {interpolate(t.cover.squareMeasure, { value: format(square) })}
+        </text>
+      </g>
+    </svg>
+  );
+}
 
 export function CoverCalculator() {
+  const { t, locale, errorText } = useLanguage();
+  const formatter = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+  const format = (value: number) =>
+    interpolate(t.cover.millimetres, { value: formatter.format(value) });
   const [values, setValues] = useState(
     () =>
-      Object.fromEntries(fields.map((f) => [f.key, f.initial])) as Record<
-        keyof CoverInput,
-        string
-      >,
-  );
-  let geometry: ReturnType<typeof calculateCover> | undefined;
-  let error = "";
-  try {
-    if (Object.values(values).some((v) => v.trim() === ""))
-      throw new Error("Bitte alle Maße ausfüllen.");
-    geometry = calculateCover(
       Object.fromEntries(
-        Object.entries(values).map(([key, value]) => [key, Number(value)]),
-      ) as unknown as CoverInput,
-    );
-  } catch (e) {
-    error = e instanceof Error ? e.message : "Ungültige Maße.";
+        fields.map(({ key, initial }) => [key, initial]),
+      ) as Record<keyof CoverInput, string>,
+  );
+  let geometry: Geometry | undefined;
+  let error: StudioIssue | undefined;
+  try {
+    const read = (key: keyof CoverInput) =>
+      values[key].trim() === "" ? NaN : Number(values[key]);
+    geometry = calculateCover({
+      blockWidth: read("blockWidth"),
+      blockHeight: read("blockHeight"),
+      square: read("square"),
+      desiredHinge: read("desiredHinge"),
+      spineWidth: read("spineWidth"),
+      spineThickness: read("spineThickness"),
+      coverThickness: read("coverThickness"),
+    });
+  } catch (reason) {
+    error = toIssue(reason, "invalidCover");
   }
-  const g = geometry;
-  const rows = g
-    ? ([
-        ["Vorderdeckel", g.board.width, g.board.height],
-        ["Rückdeckel", g.board.width, g.board.height],
-        ["Rückeneinlage", g.spine.width, g.spine.height],
-        ["Bezugsmaterial", g.cloth.width, g.cloth.height],
-      ] as const)
-    : [];
-  function download() {
-    if (!g) return;
-    const lines = [
-      "Buchdecke – Maße in mm",
-      "Deckelbreite nach Anprobe anpassen; Passung vor dem Zuschnitt prüfen.",
-      ...rows.map(([name, w, h]) => `${name}: ${format(w)} × ${format(h)} mm`),
-      `Gelenke: ${format(g.input.hingeLeft)} / ${format(g.input.hingeRight)} mm`,
-      `Einschläge links/rechts/oben/unten: ${[g.input.turnLeft, g.input.turnRight, g.input.turnTop, g.input.turnBottom].map(format).join(" / ")} mm`,
-    ];
+
+  function download(geometry: Geometry) {
+    const lines = results.map((key) =>
+      interpolate(t.cover.downloadMeasure, {
+        label: t.cover[key],
+        value: format(geometry[key]),
+      }),
+    );
     const url = URL.createObjectURL(
-      new Blob([lines.join("\r\n")], { type: "text/plain;charset=utf-8" }),
+      new Blob(
+        [
+          [
+            t.cover.downloadTitle,
+            ...lines,
+            t.cover.downloadGap,
+            t.cover.downloadFit,
+          ].join("\r\n"),
+        ],
+        { type: "text/plain;charset=utf-8" },
+      ),
     );
     const link = document.createElement("a");
     link.href = url;
-    link.download = "buchdecke-zuschnitt.txt";
+    link.download = t.cover.filename;
     link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 0);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
+
   return (
     <div className="tool-page cover-page">
       <div className="tool-heading">
-        <p className="eyebrow">Buchdecke / Gerader Rücken</p>
-        <h1>Maße für deine Buchdecke</h1>
-        <p>
-          Plane eine dreiteilige Buchdecke mit geradem Rücken und vollflächigem
-          Bezug.
-        </p>
+        <p className="eyebrow">{t.cover.kicker}</p>
+        <h1>{t.cover.title}</h1>
+        <p>{t.cover.intro}</p>
       </div>
-      <p className="provisional-notice">
-        <span>
-          <strong>Passung prüfen:</strong> Die Deckelbreite ist ein
-          Werkstattmaß. Eine ungedeckte Probedecke am Buchblock anpassen und den
-          gewünschten vorderen Überstand markieren, bevor du endgültig
-          zuschneidest. Gelenke und Bezug beeinflussen die Passung.{" "}
-          <a
-            href="https://www.philobiblon.com/casebd.shtml"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Bindeanleitung und Anprobe
-          </a>
-        </span>
-      </p>
       <div className="cover-workspace">
         <section className="input-panel" aria-labelledby="measurements-title">
           <div className="panel-title">
-            <span className="step-number">01</span>
             <div>
-              <h2 id="measurements-title">Maße eingeben</h2>
-              <p>Alle Maße in Millimetern; gemessen am fertigen Buchblock.</p>
+              <h2 id="measurements-title">{t.cover.inputTitle}</h2>
+              <p>{t.cover.inputUnit}</p>
             </div>
           </div>
           <fieldset>
-            <legend>Buchblock und Konstruktion</legend>
-            {fields.map((f) => (
-              <label key={f.key} className="measure-field" htmlFor={f.key}>
-                <span>{f.label}</span>
-                <small id={`${f.key}-hint`}>{f.hint}</small>
+            <legend className="sr-only">{t.cover.inputs}</legend>
+            {fields.map(({ key }) => (
+              <div className="measure-field" key={key}>
+                <label htmlFor={key} lang="en">
+                  {t.cover[key]}
+                </label>
+                <small id={`${key}-hint`}>{t.cover[`${key}Hint`]}</small>
                 <div>
                   <input
-                    id={f.key}
+                    id={key}
                     type="number"
-                    min="0"
+                    inputMode="decimal"
+                    min={0}
                     step="any"
-                    value={values[f.key]}
-                    aria-describedby={`${f.key}-hint`}
-                    onChange={(e) =>
-                      setValues({ ...values, [f.key]: e.target.value })
+                    value={values[key]}
+                    aria-describedby={`${key}-hint`}
+                    onChange={(event) =>
+                      setValues((previous) => ({
+                        ...previous,
+                        [key]: event.target.value,
+                      }))
                     }
                   />
-                  <b>mm</b>
+                  <b aria-hidden="true">{t.cover.millimetresShort}</b>
                 </div>
-              </label>
+              </div>
             ))}
           </fieldset>
-          <div className="method-note">
-            <p>
-              Der vordere Überstand und die Buchblockbreite dienen der Anprobe;
-              sie verändern die eingegebene Deckelbreite nicht. Die
-              Rückeneinlage wird separat gemessen.
-            </p>
-          </div>
-        </section>
-        <section className="drawing-panel" aria-labelledby="drawing-title">
-          <div className="drawing-header">
-            <div>
-              <p className="panel-label">Konstruktionsskizze</p>
-              <h2 id="drawing-title">Flache Buchdecke</h2>
-            </div>
-            <span className="scale-note">Proportional · mm</span>
-          </div>
-          {g ? (
-            <svg
-              className="cover-drawing"
-              viewBox={`${-g.cloth.width * 0.12} ${-g.cloth.height * 0.18} ${g.cloth.width * 1.3} ${g.cloth.height * 1.4}`}
-              role="img"
-              aria-label={`Buchdecke: Bezug ${format(g.cloth.width)} mal ${format(g.cloth.height)} Millimeter`}
-            >
-              <rect
-                className="cloth"
-                x="0"
-                y="0"
-                width={g.cloth.width}
-                height={g.cloth.height}
-              />
-              <rect
-                className="board"
-                x={g.positions.left}
-                y={g.positions.top}
-                width={g.board.width}
-                height={g.board.height}
-              />
-              <rect
-                className="spine"
-                x={g.positions.spine}
-                y={g.positions.top}
-                width={g.spine.width}
-                height={g.spine.height}
-              />
-              <rect
-                className="board"
-                x={g.positions.right}
-                y={g.positions.top}
-                width={g.board.width}
-                height={g.board.height}
-              />
-              <g
-                className="dimension"
-                strokeWidth={Math.max(g.cloth.width, g.cloth.height) / 500}
-              >
-                <path
-                  d={`M0 ${-g.cloth.height * 0.05} H${g.cloth.width} M0 ${-g.cloth.height * 0.07} v${g.cloth.height * 0.04} M${g.cloth.width} ${-g.cloth.height * 0.07} v${g.cloth.height * 0.04} M${-g.cloth.width * 0.04} 0 V${g.cloth.height} M${-g.cloth.width * 0.06} 0 h${g.cloth.width * 0.04} M${-g.cloth.width * 0.06} ${g.cloth.height} h${g.cloth.width * 0.04}`}
-                />
-                <text
-                  x={g.cloth.width / 2}
-                  y={-g.cloth.height * 0.08}
-                  style={{ fontSize: g.cloth.width * 0.025 }}
-                >
-                  {format(g.cloth.width)} mm
-                </text>
-                <text
-                  x={-g.cloth.width * 0.07}
-                  y={g.cloth.height / 2}
-                  style={{ fontSize: g.cloth.width * 0.025 }}
-                  transform={`rotate(-90 ${-g.cloth.width * 0.07} ${g.cloth.height / 2})`}
-                >
-                  {format(g.cloth.height)} mm
-                </text>
-              </g>
-            </svg>
-          ) : (
-            <p role="status">Gib gültige Maße ein, um die Skizze zu sehen.</p>
-          )}
-          <div className="drawing-key">
-            <span>
-              <i className="key-board" /> Deckelpappe
-            </span>
-            <span>
-              <i className="key-spine" /> Rückeneinlage
-            </span>
-            <span>
-              <i className="key-cloth" /> Bezug
-            </span>
-          </div>
-          {g && (
-            <p className="method-note">
-              Deckel: {format(g.board.width)} × {format(g.board.height)} mm ·
-              Rücken: {format(g.spine.width)} mm · Gelenke:{" "}
-              {format(g.input.hingeLeft)} / {format(g.input.hingeRight)} mm
-            </p>
-          )}
           {error && (
-            <p role="alert" className="provisional-notice">
-              {error}
+            <p role="alert" className="cover-error">
+              {errorText(error)}
             </p>
           )}
+        </section>
+        <section className="drawing-panel" aria-labelledby="result-title">
+          <h2 id="result-title">{t.cover.resultTitle}</h2>
+          {geometry ? (
+            <>
+              <dl className="cover-results">
+                {results.map((key) => (
+                  <div key={key}>
+                    <dt lang="en">{t.cover[key]}</dt>
+                    <dd>{format(geometry[key])}</dd>
+                  </div>
+                ))}
+              </dl>
+              <BoardDiagram
+                geometry={geometry}
+                square={Number(values.square)}
+                format={format}
+              />
+              <p className="cover-note">{t.cover.diagramNote}</p>
+            </>
+          ) : (
+            <p className="cover-note">{t.cover.empty}</p>
+          )}
+          <p className="cover-note">
+            {t.cover.fit}{" "}
+            <a href="https://guildofbookworkers.org/sites/default/files/newsletter/gbw-newsletter-june-2021.pdf#page=17">
+              {t.cover.reference}
+            </a>
+          </p>
+          <button
+            className="secondary-button"
+            type="button"
+            disabled={!geometry}
+            onClick={() => geometry && download(geometry)}
+          >
+            {t.cover.download}
+          </button>
         </section>
       </div>
-      <section className="cutting-list" aria-labelledby="cutting-list-title">
-        <div>
-          <p className="panel-label">02 / Ergebnis</p>
-          <h2 id="cutting-list-title">Zuschnittliste</h2>
-          <small>Breite × Höhe · Deckel vor Zuschnitt anpassen</small>
-        </div>
-        <div className="cutting-items">
-          {rows.length ? (
-            rows.map(([name, w, h]) => (
-              <p key={name}>
-                <b>{name}</b>
-                <span>
-                  {format(w)} × {format(h)} mm
-                </span>
-              </p>
-            ))
-          ) : (
-            <p>Keine gültigen Maße.</p>
-          )}
-        </div>
-        <button
-          className="secondary-button"
-          type="button"
-          disabled={!g}
-          onClick={download}
-        >
-          Liste herunterladen
-        </button>
-      </section>
     </div>
   );
 }

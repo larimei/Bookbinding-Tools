@@ -1,10 +1,11 @@
+import { StudioError } from "./studio-error";
 export type Rotation = 0 | 90 | 180 | 270;
 export type LogicalPage =
   | { kind: "source"; index: number; rotation: Rotation }
   | { kind: "blank"; rotation: Rotation };
 export type Size = { width: number; height: number };
+export type SourceGeometry = Size & { rotation: Rotation };
 export const blank: LogicalPage = { kind: "blank", rotation: 0 };
-export const mmToPt = (mm: number) => (mm * 72) / 25.4;
 export const quarterTurn = (angle: number) =>
   (((angle % 360) + 360) % 360) as Rotation;
 
@@ -23,9 +24,7 @@ export function planFolio(
     leading < 0 ||
     leading > 128
   ) {
-    throw new Error(
-      "Signaturgröße: 4–128 Seiten in Viererschritten. Leerseiten am Anfang: 0–128.",
-    );
+    throw new StudioError("signatureRange");
   }
   const logical = [...Array<LogicalPage>(leading).fill(blank), ...pages];
   const faces: {
@@ -56,16 +55,29 @@ export function planFolio(
   return faces;
 }
 
-export function sheetSize(width: number, height: number): Size {
-  if (
-    ![width, height].every((n) => Number.isFinite(n) && n >= 20 && n <= 2000) ||
-    width < height
-  ) {
-    throw new Error(
-      "Druckformat im Querformat eingeben: 20–2.000 mm pro Kante, Breite mindestens so groß wie Höhe.",
-    );
-  }
-  return { width: mmToPt(width), height: mmToPt(height) };
+function rotatedSize(source: Size, rotation: Rotation): Size {
+  return rotation === 90 || rotation === 270
+    ? { width: source.height, height: source.width }
+    : source;
+}
+
+// Both faces and all signatures share one sheet size for duplex printing.
+export function sourceSheetSize(
+  pages: readonly LogicalPage[],
+  sources: readonly SourceGeometry[],
+): Size {
+  const visible = pages.flatMap((page) => {
+    if (page.kind === "blank") return [];
+    const source = sources[page.index];
+    return [rotatedSize(source, quarterTurn(source.rotation + page.rotation))];
+  });
+  if (!visible.length)
+    visible.push(rotatedSize(sources[0], sources[0].rotation));
+  const height = Math.max(...visible.map((page) => page.height));
+  const width =
+    2 * Math.max(...visible.map((page) => page.width * (height / page.height)));
+  if (!Number.isFinite(width) || width <= 0) throw new StudioError("sheetSize");
+  return { width, height };
 }
 
 // Coordinates are relative to the lower left of the printed sheet face.
@@ -75,17 +87,14 @@ export function fitPage(
   slot: number,
   rotation: Rotation,
 ) {
-  const sideways = rotation === 90 || rotation === 270;
-  const width = sideways ? source.height : source.width;
-  const height = sideways ? source.width : source.height;
-  const scale = Math.min(sheet.width / 2 / width, sheet.height / height);
+  const { width, height } = rotatedSize(source, rotation);
+  const scale = sheet.height / height;
   const w = width * scale;
-  const h = height * scale;
   return {
     x: ((slot + 0.5) * sheet.width) / 2 - w / 2,
-    y: (sheet.height - h) / 2,
+    y: 0,
     width: w,
-    height: h,
+    height: sheet.height,
     scale,
     rotation,
   };

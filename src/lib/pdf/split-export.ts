@@ -1,3 +1,4 @@
+import { StudioError } from "../../domain/studio-error";
 import { PDFDocument, PDFName, degrees } from "pdf-lib";
 import { quarterTurn, type LogicalPage } from "../../domain/folio";
 import { splitSheet } from "../../domain/split-sheet";
@@ -26,9 +27,7 @@ export async function exportSplitSheets(
       const original = originals[page.index];
       const { left, bottom, width, height } = info[page.index];
       if (original.node.has(PDFName.of("Group"))) {
-        throw new Error(
-          `Originalseite ${page.index + 1} enthält eine Transparenzgruppe und kann nicht halbiert werden.`,
-        );
+        throw new StudioError("pdfSplitTransparency", { page: page.index + 1 });
       }
       if (original.node.Contents()) {
         image = await output.embedPage(original, {
